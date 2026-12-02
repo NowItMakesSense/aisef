@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 0.18.0 (2026-12-02)
 
 ### Painel: "Equipe de agentes" refeita (V-04)
 - A tela responde se cada agente trabalhou bem, e não só quanto trabalhou:
