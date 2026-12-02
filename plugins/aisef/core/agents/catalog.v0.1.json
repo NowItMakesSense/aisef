@@ -909,9 +909,10 @@
         "commit"
       ],
       "responsibilities": [
-        "Manter README, docs e mapas de codigo em dia com o que foi entregue"
+        "Manter README, docs e mapas de codigo em dia com o que foi entregue",
+        "Modo github: README, CONTRIBUTING e docs/ com indice, comandos que rodam, Mermaid e links relativos conferidos (md_links.py)"
       ],
-      "description": "Documentador do AISEF: atualiza README, docs e mapas de codigo a partir do que foi entregue.",
+      "description": "Documentador do AISEF: atualiza README, docs e mapas de codigo a partir do que foi entregue; no modo github, deixa o repositorio pronto para quem chega.",
       "prompt": "prompts/doc-updater.md",
       "source": "ECC agents/doc-updater.md"
     },

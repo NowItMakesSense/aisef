@@ -2,6 +2,12 @@
 
 ## Não lançado
 
+### Documentação para o GitHub: modo github do `doc-updater` (N-01)
+- O `doc-updater` ganha o modo github: README com o que é, instalação e uso que ele roda antes de escrever, configuração e licença; CONTRIBUTING; `docs/` com índice; Mermaid no lugar de imagem quando der; links relativos; nada de badge que não se verifica.
+- **`core/md_links.py`** (novo, sem rede): confere links relativos, pastas e âncoras do Markdown pelo slug do GitHub (acentos, títulos repetidos com `-1`, `id` explícito), em links inline, de referência e em `<a>`/`<img>`. Acusa também link para fora do repositório. Ignora código e links externos. É a prova determinística do modo, junto da checagem de texto da `aisef-unslop`.
+- O orquestrador sabe pedir "documentar no GitHub" como tarefa de manutenção ou de fechamento de feature.
+- Os 283 arquivos Markdown do próprio AISEF passam sem link quebrado. Testes em `core/test_docs_links.py` (22).
+
 ### Skill `aisef-unslop`: o projeto está com cara de IA? (V-03)
 - Checagem determinística, sem modelo, em três frentes:
   - **texto** (README, docs, CHANGELOG e os textos da tela): "não é X, é Y", "vale ressaltar", palavra de vitrine ("robusto", "jornada", "ecossistema"), conector de redação escolar, aposto entre travessões, emoji em título, lista com rótulo em negrito em toda linha; em português e em inglês;
