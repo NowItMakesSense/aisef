@@ -49,6 +49,7 @@ próximo projeto. Até lá, eles ficam como **CI**.
 | E-01b | Teste rodado depois de heredoc grande fica no log (`test_runs`) e conta como evidência de TDD | 0.17.3 | CI | ligado | Só para eventos gravados a partir da 0.17.3 |
 | V-05 | Sonda de UI num Chrome real: reflow, conteúdo inalcançável, foco coberto, alvos, teclado, gestos declarados, com capturas e hash | 0.18.0 | CI (páginas de exemplo) | ligado (CLI) | Precisa de Chrome ou Edge; endereço remoto só com `--allow-remote` |
 | V-06 | Frontend e implementer declaram `ui_behavior` antes de codar e entregam com a sonda de UI limpa (`UI-PROBE-MISSING`, `UI-PROBE-DIRTY`) | 0.18.0 | CI | ligado | Vale para tarefa com `ui_behavior`; as antigas recebem só o aviso `UI-BEHAVIOR-MISSING` quando abertas |
+| V-07 | Agente `ui-verifier`: roda a sonda de novo, procura o que não foi declarado e entrega prancha de provas; fatia de UI só fica validada com o veredito dele | 0.18.0 | CI | ligado (ativar o agente: decisão do usuário) | `tier: extended`; vale para tarefa com `ui_behavior` |
 | G-07 | Grafo do sistema (`impact`, `why`) e filtro no painel | 0.14.0 | CI | ligado | Só leitura |
 | H-01 | Módulos menores, sem mudar comportamento | 0.14.0 | CI | — | Refatoração; a API de `aisef_project` ficou igual |
 | L-02 | Worktree por fatia | 0.14.0 | CI, opcional | desligado | `parallel.mode: "paths"` (o padrão) |

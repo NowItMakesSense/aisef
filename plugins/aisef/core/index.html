@@ -2119,6 +2119,9 @@ button.chip { display: inline-flex; align-items: center; }
      ["Depende de", t.depends_on.length ? t.depends_on.join(", ") : "nada"], ["Libera", t.unlocks.length ? t.unlocks.join(", ") : "nada"],
      ["TDD", t.tdd[0] + " vermelho(s) → " + t.tdd[1] + " verde(s)"]].forEach(function (r) { kv.appendChild(el("dt", { text: r[0] })); kv.appendChild(el("dd", { text: r[1] })); });
     b.appendChild(kv);
+    // V-07: prancha de provas do ui-verifier (capturas por largura, achados e gestos), quando a fatia de UI tem uma
+    var row = (D.tasks || []).filter(function (x) { return x.task_id === t.task_id; })[0];
+    if (row && row.ui_board) b.appendChild(el("p", {}, [el("a", { cls: "btn", href: row.ui_board, target: "_blank", rel: "noopener" }, [icon("i-link"), "Prancha de provas da UI"])]));
     var pend = (D.approvals.pending || []).filter(function (a) { return a.request_id === t.approval; })[0];
     if (pend) b.appendChild(decisionBlock(pend));
     if (t.denied) b.appendChild(el("div", {}, [el("h4", { text: "Gateway negou (última ação)" }), el("div", { cls: "cell st-fail" }, [glyph("fail"), clipped("span", "mono", t.denied.text + " · " + stamp(t.denied.at), 90)]),

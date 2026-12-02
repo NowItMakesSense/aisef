@@ -94,6 +94,7 @@ def reviewers_for(project, task):
             out.append("vue-reviewer")
         if set(proj_stacks) & UI_STACKS or exts & UI_EXT:
             out.append("a11y-architect")
+        out.append("ui-verifier")  # V-07: toda UI e verificada num navegador real por quem nao a fez
     touches = set(task.get("touches") or [])
     resources = set((task.get("permissions") or {}).get("resources") or [])
     if "data" in touches or "db_schema" in resources:

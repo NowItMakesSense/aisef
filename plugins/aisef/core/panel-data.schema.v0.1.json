@@ -130,7 +130,8 @@
           "risk_level": { "enum": ["low", "medium", "high", "critical"] },
           "environment": { "enum": ["dev", "staging", "prod"] },
           "criteria_total": { "type": "integer", "minimum": 0 },
-          "rejection_count": { "type": "integer", "minimum": 0 }
+          "rejection_count": { "type": "integer", "minimum": 0 },
+          "ui_board": { "type": "string", "pattern": "reports/ui/[A-Za-z0-9_-]+/verify/index[.]html$", "description": "Opcional (V-07, 0.18): prancha de provas do ui-verifier, com caminho relativo a pasta do painel." }
         }
       }
     },

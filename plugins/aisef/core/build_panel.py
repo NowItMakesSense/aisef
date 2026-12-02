@@ -492,6 +492,10 @@ def build(project, out, schemas_dir, now=None):
     log, integrity = check_integrity(project)
     apply_effective_states(loaded["tasks"], log)
     views = derive(loaded, log, integrity)
+    for row in views["tasks"]:  # V-07: prancha de provas do ui-verifier, quando existe (link relativo ao painel)
+        board = os.path.join(project, "reports", "ui", row["task_id"], "verify", "index.html")
+        if os.path.isfile(board):
+            row["ui_board"] = os.path.relpath(board, out).replace(os.sep, "/")
     views["engineering"] = derive_engineering(loaded["blueprints"])
     views["attention"] = attention_summary(project, loaded, log)  # F-09
     import panel_cost

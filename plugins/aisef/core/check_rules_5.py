@@ -4,16 +4,21 @@
 
 V-06: a tarefa de UI declara antes de codar como se comporta (`ui_behavior`: rotas, larguras, overflow, gestos e
 estados), e o executor so entrega com a sonda de UI (`ui_probe.py`) anexada ao relatorio e sem achado medium ou pior.
-Vale para tarefa com `ui_behavior`: as antigas, de antes do processo, recebem so o aviso de que falta declarar."""
+V-07: quem fez nao prova sozinho. O `ui-verifier` roda a sonda de novo (saida propria), testa o que faltou e da o
+veredito; sem APPROVE ou WARNING dele a fatia de UI nao fica validada. As capturas tem hash: trocar uma depois do
+relatorio e acusado. Tudo vale para tarefa com `ui_behavior`: as antigas recebem so o aviso de que falta declarar."""
 
 import os
 
 from check_project import *  # noqa: F401,F403
 from aisef_ui import is_ui  # noqa: E402
+import ui_probe_io  # noqa: E402
 
 OPEN = {"draft", "ready", "in_progress", "blocked"}
 DELIVERED = {"executed", "validated", "completed"}
+VERIFIED = {"validated", "completed"}
 SEV = {"low": 1, "medium": 2, "high": 3, "critical": 4}
+VERIFIER = "ui-verifier"
 
 
 def find_file(project, ref):
@@ -25,20 +30,28 @@ def find_file(project, ref):
     return None
 
 
+def is_verifier(r):
+    a = r.get("agent") or {}
+    return VERIFIER in (a.get("role"), a.get("agent_id"))
+
+
+def probe_refs(project, r):
+    """Caminhos (resolvidos quando existem) das sondas anexadas a um relatorio."""
+    return [find_file(project, e.get("ref", "")) or e.get("ref") for e in r.get("evidence") or [] if e.get("type") == "ui_probe"]
+
+
 def probe_evidence(project, reports, tid):
-    """(relatorio, caminho do report.json da sonda) do ultimo Execution Report da tarefa que anexou a sonda."""
+    """(relatorio, caminho do report.json da sonda) do ultimo Execution Report do executor que anexou a sonda."""
     found = (None, None)
     for r in reports:
-        if r.get("task_id") != tid:
-            continue
-        for e in r.get("evidence") or []:
-            if e.get("type") == "ui_probe":
-                found = (r, find_file(project, e.get("ref", "")) or e.get("ref"))
+        if r.get("task_id") == tid and not is_verifier(r):
+            for p in probe_refs(project, r):
+                found = (r, p)
     return found
 
 
 def rules_ui(_cx):
-    """Regras: UI declarada e provada pela sonda (V-06)."""
+    """Regras: UI declarada e provada pela sonda (V-06) e verificada por outro agente, com provas intactas (V-07)."""
     project, tasks, reports, rep = _cx.get("project"), _cx.get("tasks") or {}, _cx.get("reports") or [], _cx.get("rep")
     for tid, t in sorted(tasks.items()):
         if not is_ui(t):
@@ -50,32 +63,80 @@ def rules_ui(_cx):
                 rep.warn("UI-BEHAVIOR-MISSING", where, "tarefa de UI sem ui_behavior: declare rotas, o que muda em cada "
                          "largura, o que fazer quando o conteudo nao cabe, os gestos esperados e os estados, antes de codar")
             continue
+        for r in reports:   # provas intactas: hash de cada captura, de quem fez e de quem verificou
+            if r.get("task_id") != tid:
+                continue
+            for p in probe_refs(project, r):
+                if p and os.path.isfile(p):
+                    probs = ui_probe_io.verify_report(p)
+                    if probs:
+                        rep.err("UI-EVIDENCE-TAMPERED", where, "prova de UI do relatorio %s nao confere: %s"
+                                % (r.get("report_id"), "; ".join(probs[:3])))
         if st not in DELIVERED:
             continue
         r, path = probe_evidence(project, reports, tid)
-        if not r:
-            rep.err("UI-PROBE-MISSING", where, "entregue sem a sonda de UI no relatorio: rode python -I <CORE>/ui_probe.py "
-                    "run --project . --task %s e anexe o report.json como evidencia do tipo ui_probe" % tid)
-            continue
-        if not path or not os.path.isfile(path):
-            rep.err("UI-PROBE-MISSING", where, "o relatorio %s cita a sonda em %s, que nao existe" % (r.get("report_id"), path))
-            continue
-        try:
-            with open(path, encoding="utf-8") as fh:
-                probe = json.load(fh)
-        except (OSError, ValueError) as e:
-            rep.err("UI-PROBE-MISSING", where, "relatorio da sonda ilegivel (%s): %s" % (path, e))
-            continue
-        bad = [f for f in probe.get("findings") or [] if SEV.get(f.get("severity"), 0) >= SEV["medium"]]
-        if bad:
-            rep.err("UI-PROBE-DIRTY", where, "a sonda anexada tem %d achado(s) medium ou pior (ex.: %s %s em %s px): corrija "
-                    "ou registre a excecao com motivo em .aisef/ui-probe.ignore.json"
-                    % (len(bad), bad[0].get("rule"), bad[0].get("selector", ""), bad[0].get("width")))
-        names = {x.get("name") for x in probe.get("routes") or []}
-        missing = [x["name"] for x in t["ui_behavior"].get("routes") or [] if x.get("name") not in names]
-        if missing:
-            rep.err("UI-PROBE-MISSING", where, "a sonda anexada nao passou pelas rotas declaradas: %s" % ", ".join(missing))
-        gestures = {(i.get("target"), i.get("gesture")) for i in probe.get("interactions") or []}
-        undone = [i for i in t["ui_behavior"].get("interactions") or [] if (i["target"], i["gesture"]) not in gestures]
-        if undone:
-            rep.err("UI-PROBE-MISSING", where, "gesto declarado sem teste na sonda: %s em %s" % (undone[0]["gesture"], undone[0]["target"]))
+        _executor_probe(rep, where, tid, t, r, path)
+        if st in VERIFIED:
+            _verifier(rep, where, tid, t, project, reports, path)
+
+
+def _executor_probe(rep, where, tid, t, r, path):
+    if not r:
+        rep.err("UI-PROBE-MISSING", where, "entregue sem a sonda de UI no relatorio: rode python -I <CORE>/ui_probe.py "
+                "run --project . --task %s e anexe o report.json como evidencia do tipo ui_probe" % tid)
+        return
+    probe = _load(rep, where, r, path)
+    if probe is None:
+        return
+    bad = [f for f in probe.get("findings") or [] if SEV.get(f.get("severity"), 0) >= SEV["medium"]]
+    if bad:
+        rep.err("UI-PROBE-DIRTY", where, "a sonda anexada tem %d achado(s) medium ou pior (ex.: %s %s em %s px): corrija "
+                "ou registre a excecao com motivo em .aisef/ui-probe.ignore.json"
+                % (len(bad), bad[0].get("rule"), bad[0].get("selector", ""), bad[0].get("width")))
+    names = {x.get("name") for x in probe.get("routes") or []}
+    missing = [x["name"] for x in t["ui_behavior"].get("routes") or [] if x.get("name") not in names]
+    if missing:
+        rep.err("UI-PROBE-MISSING", where, "a sonda anexada nao passou pelas rotas declaradas: %s" % ", ".join(missing))
+    gestures = {(i.get("target"), i.get("gesture")) for i in probe.get("interactions") or []}
+    undone = [i for i in t["ui_behavior"].get("interactions") or [] if (i["target"], i["gesture"]) not in gestures]
+    if undone:
+        rep.err("UI-PROBE-MISSING", where, "gesto declarado sem teste na sonda: %s em %s" % (undone[0]["gesture"], undone[0]["target"]))
+
+
+def _load(rep, where, r, path):
+    if not path or not os.path.isfile(path):
+        rep.err("UI-PROBE-MISSING", where, "o relatorio %s cita a sonda em %s, que nao existe" % (r.get("report_id"), path))
+        return None
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError) as e:
+        rep.err("UI-PROBE-MISSING", where, "relatorio da sonda ilegivel (%s): %s" % (path, e))
+        return None
+
+
+def _verifier(rep, where, tid, t, project, reports, exec_path):
+    """V-07: a fatia de UI so fica validada com o veredito do ui-verifier, dado com sonda propria."""
+    mine = [r for r in reports if r.get("task_id") == tid and is_verifier(r)]
+    if not mine:
+        rep.err("UI-VERIFY-MISSING", where, "fatia de UI validada sem a verificacao independente: delegue ao agente "
+                "ui-verifier (sem contrato ativo? python -I <CORE>/aisef_project.py agents --project . --activate --roles ui-verifier, "
+                "decisao do usuario)")
+        return
+    last = mine[-1]
+    executors = {(r.get("agent") or {}).get("agent_id") for r in reports if r.get("task_id") == tid and not is_verifier(r)}
+    executors.add((t.get("assigned_agent") or {}).get("agent_id"))
+    if (last.get("agent") or {}).get("role") == VERIFIER and (last.get("agent") or {}).get("agent_id") in executors - {VERIFIER}:
+        rep.err("UI-VERIFY-SELF", where, "o relatorio %s de verificacao foi feito por quem executou (%s)"
+                % (last.get("report_id"), last["agent"]["agent_id"]))
+    own = probe_refs(project, last)
+    if not own:
+        rep.err("UI-VERIFY-MISSING", where, "a verificacao %s nao anexou a sonda dela (evidencia ui_probe em .aisef/reports/ui/%s/verify)"
+                % (last.get("report_id"), tid))
+    elif exec_path and any(p and os.path.normcase(os.path.abspath(p)) == os.path.normcase(os.path.abspath(exec_path)) for p in own):
+        rep.err("UI-VERIFY-SELF", where, "a verificacao %s reaproveitou a sonda do executor: rode a sonda de novo, com saida propria"
+                % last.get("report_id"))
+    verdict = (last.get("review") or {}).get("verdict")
+    if verdict not in ("APPROVE", "WARNING"):
+        rep.err("UI-VERIFY-MISSING", where, "o ultimo veredito do ui-verifier (%s) e %s: a fatia de UI nao pode ficar validada"
+                % (last.get("report_id"), verdict or "ausente"))
