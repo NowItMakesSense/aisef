@@ -9,7 +9,7 @@ CORE = `<skill-dir>/../../core`. Uma autoridade de design por projeto. Ela é de
 
 ## 1. Antes de propor, investigue
 - Se o projeto já tem design (CSS variables, tema do Tailwind, tokens do Figma, componentes), **extraia, não invente**: `sources` inclui `existing-codebase`.
-- Identifique o `kind`: `product_app`, `dashboard`, `marketing_site` ou `mixed`. Ele escolhe a trilha da Taste (telas de app ou landing). Qual skill entra em cada fatia sai do modo dela (`ui_design.modes`, abaixo).
+- Identifique o `kind`: `product_app`, `dashboard`, `marketing_site` ou `mixed`. A Taste só entra em `marketing_site` ou `mixed`. Qual skill entra em cada fatia sai do modo dela (`ui_design.modes`, abaixo).
 - Veja quais skills de design estão instaladas (`.claude/skills/`, `claude plugin list --json`). Para instalar uma, use a **aisef-tooling** (com aprovação).
 
 ## 2. Fontes (cada uma no seu papel)
@@ -17,7 +17,7 @@ CORE = `<skill-dir>/../../core`. Uma autoridade de design por projeto. Ela é de
 | Skill | Papel aqui | Quando |
 |---|---|---|
 | **UI/UX Pro Max** (`nextlevelbuilder/ui-ux-pro-max-skill`) | **Dados:** pares de fontes, paletas por setor, diretrizes de UX por stack. O script de busca só usa a stdlib, sem rede | Sempre que houver UI |
-| **Taste** (`design-taste-frontend`) | **Direção de arte** anti-genérico: composição, tipografia expressiva, fotos reais | Na proposta dos tokens e no modo `component` de qualquer `kind` (trilha de telas de app em `product_app` e `dashboard`). É pesada e tem Stop hook de até 600 s |
+| **Taste** (`design-taste-frontend`) | **Direção de arte** anti-genérico: composição, tipografia expressiva, fotos reais | Só `marketing_site` ou `mixed`, na proposta dos tokens e nas fatias de página. Mesmo mantendo paleta e fonte, ela troca a composição; em tela de app, o resultado destoa do resto. É pesada e tem Stop hook de até 600 s |
 | **Impeccable** (`pbakaus/impeccable`) | **Execução e conferência:** `typeset`, `layout`, `audit`, `polish`, `critique` e o detector determinístico (`npx impeccable detect`) | Sempre que houver UI. **Nunca** o modo `live` (pode abrir o Claude sem permissões; o gateway pede aprovação e você deve recusar) |
 | `frontend-design` (Anthropic) | Base geral | Quando nenhuma das outras estiver instalada |
 
@@ -26,8 +26,8 @@ Cada fatia de UI declara em `ui_design.modes` o que é o trabalho, e o pacote de
 
 | Modo | Skill | Apoio | Exige |
 |---|---|---|---|
-| `component` | Taste (`design-taste-frontend`) | Impeccable | |
-| `page` | UI/UX Pro Max (`ui-ux-pro-max`) | Taste, Impeccable | |
+| `component` | Impeccable (`typeset`, `layout`, `polish`, `audit`) | UI/UX Pro Max | |
+| `page` | UI/UX Pro Max (`ui-ux-pro-max`) | Impeccable; Taste só em `marketing_site` ou `mixed` | |
 | `recreate` | Emil Kowalski (`emil-design-eng`) | Impeccable | `ui_design.reference` (URL ou imagem). Copia estrutura e ritmo, nunca logo, marca, texto ou imagem |
 | `motion` | GSAP (`gsap-core`) | `animate`, `animation-performance` | |
 | `3d` | `img2threejs` | GSAP | `ui_design.reference` (a imagem) |

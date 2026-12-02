@@ -10,7 +10,7 @@
     "schema_version": { "const": "0.1.0" },
     "version": { "type": "integer", "minimum": 1 },
     "status": { "enum": ["proposed", "approved", "superseded"] },
-    "kind": { "enum": ["product_app", "dashboard", "marketing_site", "mixed"], "description": "Tipo de produto. Desde a 0.18 as skills saem do modo de cada fatia (ui_design.modes, core/design-skills.v0.1.json): a Taste entra no modo component em qualquer kind, e o kind escolhe a trilha dela (telas de app em product_app e dashboard; landing em marketing_site e mixed)." },
+    "kind": { "enum": ["product_app", "dashboard", "marketing_site", "mixed"], "description": "Tipo de produto. Desde a 0.18 as skills saem do modo de cada fatia (ui_design.modes, core/design-skills.v0.1.json): a Taste so entra em marketing_site e mixed; o modo component usa o Impeccable em qualquer kind." },
     "approval": {
       "type": "object", "additionalProperties": false, "required": ["request_id"],
       "properties": { "request_id": { "type": "string" }, "approved_at": { "type": "string", "format": "date-time" } }

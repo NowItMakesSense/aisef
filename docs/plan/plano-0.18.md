@@ -31,6 +31,8 @@ Legenda: `[x]` feito, `[~]` em andamento, `[ ]` a fazer, `[u]` depende do usuár
 
 **PRs:** uma branch por tarefa (`feat/v0.18-<id>`), PR para `main` e merge depois do CI verde. V-05 e V-06 saíram juntas (mesmos arquivos), na branch `feat/v0.18-v05` (PR #60); V-07 na `feat/v0.18-v07`, empilhada.
 
+**Revisão da V-02 (2026-12-02):** a Taste voltou a valer só em `marketing_site` e `mixed`; o modo `component` usa o Impeccable (decisão do usuário, depois da comparação no mesmo componente do HireMe; ADR 0035, revisão).
+
 **Notas da V-07:** o `ui-verifier` ficou `tier: extended` (o teste do catálogo limita o projeto Python novo a 15 agentes, e backend puro não precisa dele); a primeira feature com fatia de UI declarada cria o rascunho, e ativar é decisão do usuário. No HireMe, ativar com `aisef_project.py agents --project . --activate --roles ui-verifier`.
 
 **Notas da V-05:** a sonda foi calibrada no painel do AISEF com os dados do HireMe (de 63 achados para 3 reais, já corrigidos). As barras curtas da linha do tempo ficam como exceção da WCAG 2.5.8; na V-04 elas entram no `ui-probe.ignore.json` do painel, com o motivo. A suíte da sonda leva cerca de 4 minutos (Chrome real).

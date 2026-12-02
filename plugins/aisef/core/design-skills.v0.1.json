@@ -4,13 +4,13 @@
   "modes": {
     "component": {
       "label": "componente (botao, card, tabela, formulario)",
-      "skill": "design-taste-frontend",
-      "source": "Taste (tasteskill v2): instalada em ~/.claude/skills ou pela aisef-tooling",
-      "support": ["impeccable"],
+      "skill": "impeccable",
+      "source": "Impeccable (pbakaus/impeccable), plugin instalado pela aisef-tooling",
+      "support": ["ui-ux-pro-max"],
       "use": [
-        "Carregue a Taste pela ferramenta Skill e siga a trilha de telas de app dela (dashboards, configuracoes, listas); a trilha de landing page so em kind marketing_site ou mixed.",
-        "Componente novo so depois de conferir o inventario dos tokens (components): reuse antes de criar.",
-        "Feche com o audit do Impeccable no componente."
+        "Carregue o Impeccable pela ferramenta Skill: tela de app e modo Operate (consistencia e o que o usuario ja conhece valem mais que expressao) e refinamento preserva a identidade do projeto.",
+        "Componente novo so depois de conferir o inventario dos tokens (components): reuse antes de criar. Use typeset, layout e polish dentro dos tokens e feche com o audit.",
+        "Taste (design-taste-frontend) so em kind marketing_site ou mixed: ela define direcao de arte propria e, mesmo mantendo paleta e fonte, troca a composicao."
       ],
       "evidence": ["design_check scan sem violacao", "sonda de UI limpa nas rotas do componente"]
     },
@@ -18,10 +18,10 @@
       "label": "pagina ou tela inteira (layout, hierarquia, fluxo)",
       "skill": "ui-ux-pro-max",
       "source": "UI/UX Pro Max (nextlevelbuilder/ui-ux-pro-max-skill)",
-      "support": ["design-taste-frontend", "impeccable"],
+      "support": ["impeccable"],
       "use": [
         "Consulte a UI/UX Pro Max para o padrao de UX da tela (por stack e setor): hierarquia, navegacao, estados vazios, formularios.",
-        "Direcao de arte pela Taste; layout e tipografia conferidos com o layout e o typeset do Impeccable.",
+        "Layout e tipografia conferidos com o layout e o typeset do Impeccable, dentro dos tokens; direcao de arte pela Taste so em kind marketing_site ou mixed.",
         "Uma acao principal por tela, visivel sem rolar no celular."
       ],
       "evidence": ["capturas por largura da sonda", "estados declarados (vazio, carregando, erro) cobertos"]

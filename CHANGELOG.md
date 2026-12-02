@@ -52,13 +52,13 @@
 
   | Modo | Skill |
   |---|---|
-  | `component` (botão, card, tabela, formulário) | Taste (`design-taste-frontend`) |
+  | `component` (botão, card, tabela, formulário) | Impeccable (`typeset`, `layout`, `polish`, `audit`) |
   | `page` (tela inteira) | UI/UX Pro Max |
   | `recreate` (recriar um site ou imagem, reescrever componente ou página a pedido) | `emil-design-eng`, com `ui_design.reference` |
   | `motion` (animação) | GSAP (`gsap-core`) |
   | `3d` (imagem em modelo 3D) | `img2threejs`, com `ui_design.reference` |
 
-- A Taste deixa de ser só para site e landing page: entra no modo `component` de qualquer projeto, na trilha de telas de app. O `kind` dos tokens escolhe a trilha.
+- A Taste continua só em site e landing page (`kind` marketing_site ou mixed). A primeira versão da V-02 a punha no modo `component` de qualquer projeto; a comparação no mesmo componente do HireMe mostrou que ela troca a composição mesmo mantendo paleta e fonte, e a regra voltou antes do lançamento (ADR 0035, revisão).
 - `recreate` copia estrutura, ritmo e proporções, nunca logo, marca, texto ou imagem de terceiros.
 - Fonte única em `core/design-skills.v0.1.json`. O pacote diz se cada skill está instalada (pasta do projeto, `~/.claude/skills` ou plugin instalado).
 - Avisos novos no check: `DESIGN-SKILL-ABSENT` (a skill do modo não está instalada; a `aisef-tooling` sabe instalar) e `DESIGN-MODE-REF-MISSING` (`recreate` ou `3d` sem referência).
