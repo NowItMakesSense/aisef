@@ -154,3 +154,33 @@ def _verifier(rep, where, tid, t, project, reports, exec_path):
     if verdict not in ("APPROVE", "WARNING"):
         rep.err("UI-VERIFY-MISSING", where, "o ultimo veredito do ui-verifier (%s) e %s: a fatia de UI nao pode ficar validada"
                 % (last.get("report_id"), verdict or "ausente"))
+
+
+def rules_slop(_cx):
+    """Regras: checagem de cara de IA antes do aceite (V-03), so com config.json -> slop_check: on_acceptance."""
+    project, rep = _cx.get("project"), _cx.get("rep")
+    try:
+        with open(os.path.join(project, "config.json"), encoding="utf-8") as fh:
+            cfg = json.load(fh)
+    except (OSError, ValueError, TypeError):
+        return
+    if not isinstance(cfg, dict) or cfg.get("slop_check") != "on_acceptance":
+        return
+    import glob
+    stamps = []
+    for p in glob.glob(os.path.join(project, "reports", "slop", "SLOP-*.json")):
+        try:
+            with open(p, encoding="utf-8") as fh:
+                stamps.append(parse_time(json.load(fh)["generated_at"]))
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    last = max(stamps) if stamps else None
+    by_feature = _cx.get("ev_by_feature") or {}
+    for fid, (_, f) in sorted(((_cx.get("by") or {}).get("features") or {}).items()):
+        if (f.get("state") or {}).get("status") != "awaiting_acceptance":
+            continue
+        times = [parse_time(e["timestamp"]) for e in by_feature.get(fid, []) if e.get("timestamp")]
+        if last is None or (times and last < max(times)):
+            rep.warn("SLOP-REPORT-MISSING", "feature " + fid, "feature aguardando aceite sem checagem de cara de IA depois "
+                     "do ultimo trabalho: rode a skill aisef-unslop (python -I <CORE>/slop_report.py --project .) e mostre "
+                     "as notas ao usuario junto do aceite")

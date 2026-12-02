@@ -2,7 +2,7 @@
 
 Gerado por `tools/gen_docs.py` a partir de `core/check_project.py` e `core/check_knowledge.py`. Não edite à mão.
 
-**180 regras** em 33 grupos. Erro bloqueia a transição de estado; aviso não bloqueia.
+**181 regras** em 34 grupos. Erro bloqueia a transição de estado; aviso não bloqueia.
 
 ## Projeto (`PROJECT-*`)
 
@@ -153,6 +153,12 @@ UI declarada (ui_behavior), provada pela sonda num navegador real e verificada p
 Tokens de design validos, aprovados como decisao arquitetural, e UI coberta por eles.
 
 `DESIGN-MISSING`, `DESIGN-MODE-REF-MISSING`, `DESIGN-SCHEMA`, `DESIGN-SKILL-ABSENT`, `DESIGN-UNAPPROVED`
+
+## Cara de IA (`SLOP-*`)
+
+Checagem de cara de IA antes do aceite, quando o config.json pede (slop_check).
+
+`SLOP-REPORT-MISSING`
 
 ## Validação (`VAL-*`)
 

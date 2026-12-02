@@ -72,3 +72,6 @@ Typo, texto, renomeação local, patch de dependência sem quebra, ajuste de lin
 
 ## Branch por feature (opcional)
 Com `"git": {"branch_per_feature": true, ...}` no `config.json`, o `next` sugere criar `feat/<id>` antes da primeira onda e, depois do merge do PR, apagar a branch remota e a local. Cada exclusão é uma aprovação reforçada.
+
+## Checagem de cara de IA antes do aceite (opcional)
+Com `"slop_check": "on_acceptance"` no `config.json`, o `aisef-check` avisa `SLOP-REPORT-MISSING` quando uma feature está aguardando aceite sem checagem de cara de IA depois do último trabalho. A skill `aisef-unslop` roda `slop_report.py` (texto, interface e código, nota de 0 a 10 por frente) e mostra as notas junto do pedido de aceite. É aviso: o aceite continua sendo decisão sua.

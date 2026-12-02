@@ -972,6 +972,8 @@ svg.dln { width: 100%; min-width: 720px; height: auto; display: block; }
 .rm-sw { display: inline-block; width: 14px; height: 3px; background: var(--done); }
 /* ---- Historico: a cadeia e quando o trabalho acontece ---- */
 .bm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.slopline { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 14px 18px; }
+.slopline > span { min-width: 0; }
 .dec-disc { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); }
 .wh-wrap { padding: 14px 18px 0; overflow-x: auto; }
 .wh { display: grid; gap: 3px; min-width: 520px; }
@@ -1306,6 +1308,15 @@ button.chip { display: inline-flex; align-items: center; }
   function B() { var b = L().board || {}; return { tasks: b.tasks || [], events: b.events || {}, lanes: b.lanes || [], waves: b.waves || [], agents: b.agents || [], headline: b.headline || "", detail: b.detail || "", since: b.since }; }
   function byId(id) { return B().tasks.filter(function (t) { return t.task_id === id; })[0]; }
   function plural(n, a, b) { return n + " " + (n === 1 ? a : b); }
+  // V-03: nota de cada frente da ultima checagem de cara de IA e a tendencia desde a anterior
+  function slopView() {
+    var s = D.slop, NAMES = { text: "Texto", ui: "Interface", code: "Código" }, dec = function (x) { return String(x).replace(".", ","); };
+    return el("div", { cls: "slopline" }, ["text", "ui", "code"].filter(function (f) { return s.fronts[f]; }).map(function (f) {
+      var r = s.fronts[f], t = r.trend;
+      return el("span", {}, [el("b", { text: NAMES[f] + " " }), el("b", { cls: "num", text: r.score == null ? "não medida" : dec(r.score) + "/10" }),
+        " · " + plural(r.findings, "achado", "achados") + (t == null || t === 0 ? "" : (t > 0 ? " · melhorou " : " · piorou ") + dec(Math.abs(t)))]);
+    }));
+  }
 
   /* ====================================== estados ====================================== */
   var ST = {
@@ -3030,8 +3041,9 @@ button.chip { display: inline-flex; align-items: center; }
       var m = D.manifest, s = m.source, ig = m.integrity;
       return [titleRow("Histórico", ig.status === "ok" ? { strong: "Registro íntegro.", rest: "O que aconteceu no projeto, em ordem, e quando." } : "Log de auditoria: veja o aviso de integridade no topo."),
         panel("p-src", "Origem dos dados", "o que garante que este registro não foi alterado", integrityView()),
+        D.slop ? panel("p-slop", "Cara de IA", "última checagem em " + when(D.slop.generated_at) + " (só leitura; 10 = nada achado)", slopView()) : null,
         panel("p-heat", "Quando o trabalho acontece", "eventos por dia e hora: o ritmo do projeto e quanto roda sem você olhando", workHeat()),
-        panel("p-hist", "Linha do tempo", "os " + (D.timeline || []).length + " eventos mais recentes, do mais novo ao mais antigo", histBox(), histSeg())];
+        panel("p-hist", "Linha do tempo", "os " + (D.timeline || []).length + " eventos mais recentes, do mais novo ao mais antigo", histBox(), histSeg())].filter(Boolean);
     },
     eng: function () {
       var bps = D.engineering || [];

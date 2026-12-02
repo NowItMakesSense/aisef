@@ -43,6 +43,7 @@ GROUPS = [
     ("ARCH", "Arquitetura", "deteccao valida, estilo adotado aprovado como decisao arquitetural e regra de dependencia"),
     ("UI", "Verificação de UI", "UI declarada (ui_behavior), provada pela sonda num navegador real e verificada por outro agente"),
     ("DESIGN", "Autoridade de design", "tokens de design validos, aprovados como decisao arquitetural, e UI coberta por eles"),
+    ("SLOP", "Cara de IA", "checagem de cara de IA antes do aceite, quando o config.json pede (slop_check)"),
     ("VAL", "Validação", "validação independente, nunca do próprio executor"),
     ("ROUTE", "Roteamento", "validador não roda abaixo do nível do executor"),
     ("STATE", "Estado x evidência", "cada estado tem o evento e o relatório que o sustentam"),
