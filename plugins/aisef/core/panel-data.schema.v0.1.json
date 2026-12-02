@@ -461,6 +461,16 @@
         "model_runs": { "type": "object" }
       }
     },
+    "slop": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "description": "Opcional (V-03, 0.18): ultima checagem de cara de IA (slop_report.py), com a nota e a tendencia por frente. Sem relatorio, ausente.",
+      "required": ["generated_at", "path", "fronts"],
+      "properties": {
+        "generated_at": { "type": "string" }, "path": { "type": "string" },
+        "fronts": { "type": "object", "additionalProperties": false, "properties": {
+          "text": { "$ref": "#/$defs/slop_front" }, "ui": { "$ref": "#/$defs/slop_front" }, "code": { "$ref": "#/$defs/slop_front" } } }
+      }
+    },
     "activity": {
       "type": "array",
       "description": "Opcional (0.17.1): eventos do log inteiro por dia e hora local, para o mapa de calor do historico.",
@@ -519,6 +529,8 @@
   },
 
   "$defs": {
+    "slop_front": { "type": "object", "additionalProperties": false, "required": ["score", "findings"], "properties": {
+      "score": { "type": ["number", "null"], "minimum": 0, "maximum": 10 }, "findings": { "type": "integer", "minimum": 0 }, "trend": { "type": ["number", "null"] } } },
     "option": {
       "type": "object",
       "additionalProperties": false,

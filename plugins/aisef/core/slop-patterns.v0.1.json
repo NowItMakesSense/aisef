@@ -1,0 +1,36 @@
+{
+  "$comment": "AISEF V-03 (0.18): padroes de 'cara de IA' que o slop_report.py procura sem modelo, em tres frentes. Cada padrao tem regex (Python, sem diferenciar maiusculas salvo indicado), peso (1 leve, 2 medio, 3 forte), mensagem e correcao. A lista de texto em portugues saiu do que os docs deste repositorio ja evitam; a de ingles, dos padroes mais citados (unslop, stop-slop). Os scanners do unslop, quando instalado, somam a frente de texto.",
+  "version": "0.1.0",
+  "text": [
+    {"id": "T-PT-NAO-E", "lang": "pt", "regex": "\\bn[aã]o (?:[eé]|se trata de|é s[oó]) [^.;:\\n]{1,60}[,;] (?:[eé]|mas)\\b", "weight": 2, "message": "contraste 'não é X, é Y'", "fix": "diga o que é, sem montar o contraste"},
+    {"id": "T-PT-VALE", "lang": "pt", "regex": "\\b(vale (?:ressaltar|destacar|lembrar|mencionar)|[eé] importante (?:ressaltar|destacar|notar|lembrar)|cabe (?:ressaltar|destacar))\\b", "weight": 2, "message": "muleta de destaque ('vale ressaltar')", "fix": "corte a abertura e diga o fato"},
+    {"id": "T-PT-ROBUSTO", "lang": "pt", "regex": "\\b(robust[oa]s?|jornada|ecossistema|alavancar|potencializar|desbloquear|mergulh(?:ar|e|o) profund|no cenário atual|em constante evolução|sem precedentes|revolucion[aá]ri[oa])\\b", "weight": 2, "message": "palavra de vitrine", "fix": "troque por um fato verificável"},
+    {"id": "T-PT-ALEM", "lang": "pt", "regex": "^\\s*(?:além disso|ademais|outrossim|em suma|em resumo|por fim, mas não menos importante|em conclusão)\\b", "weight": 1, "message": "conector de redação escolar no início da frase", "fix": "comece pelo conteúdo"},
+    {"id": "T-PT-TRINCA", "lang": "pt", "regex": "\\b(\\w{3,}(?:iv[oa]s?|os[oa]s?|ic[oa]s?|[áí]vel|[áí]veis|entes?)), (\\w{3,}(?:iv[oa]s?|os[oa]s?|ic[oa]s?|[áí]vel|[áí]veis|entes?)) e (\\w{3,}(?:iv[oa]s?|os[oa]s?|ic[oa]s?|[áí]vel|[áí]veis|entes?))\\b", "weight": 1, "message": "trinca de adjetivos (participios ficam de fora: costumam ser etapas reais)", "fix": "fique com o adjetivo que diz algo"},
+    {"id": "T-EN-NOT-JUST", "lang": "en", "regex": "\\b(it'?s not (?:just|only) [^.;\\n]{1,50}[,;—-]+ it'?s|not (?:just|only) [^.;\\n]{1,40} but)\\b", "weight": 2, "message": "'it's not X, it's Y'", "fix": "state what it is"},
+    {"id": "T-EN-DELVE", "lang": "en", "regex": "\\b(delve|tapestry|testament to|seamless(?:ly)?|leverage|unlock(?:s|ing)? the|game[- ]changer|cutting[- ]edge|in today'?s (?:fast-paced|digital) world|elevate your|robust and scalable|navigate the complexities)\\b", "weight": 2, "message": "vitrine em inglês", "fix": "use a concrete fact"},
+    {"id": "T-EN-MOREOVER", "lang": "en", "regex": "^\\s*(?:moreover|furthermore|additionally|in conclusion|ultimately|it'?s worth noting that|it is important to note)\\b", "weight": 1, "message": "conector de redação", "fix": "start with the point"},
+    {"id": "T-DASH", "lang": "*", "regex": " — [^—\\n]{3,80} — ", "weight": 1, "message": "aposto entre travessões", "fix": "vírgula, parênteses ou frase nova"},
+    {"id": "T-EMOJI-TITLE", "lang": "*", "regex": "^#{1,4} .*[\\U0001F300-\\U0001FAFF\\u2600-\\u27BF]", "weight": 1, "message": "emoji em título", "fix": "título só com palavras"},
+    {"id": "T-BOLD-LIST", "lang": "*", "regex": "^\\s*[-*] \\*\\*[^*]{2,40}:\\*\\*", "weight": 1, "message": "lista com rótulo em negrito seguido de dois-pontos em toda linha", "fix": "parágrafo ou tabela quando o rótulo não ajuda"}
+  ],
+  "ui": [
+    {"id": "U-VIOLET-GRADIENT", "regex": "(linear|radial)-gradient\\([^)]*(#(?:8b5cf6|7c3aed|a855f7|9333ea|6366f1|4f46e5|c026d3|d946ef|ec4899)|purple|violet|indigo|fuchsia)", "weight": 3, "message": "gradiente violeta/índigo (a assinatura mais comum de UI gerada)", "fix": "cor de marca dos tokens, chapada"},
+    {"id": "U-TW-VIOLET", "regex": "\\bfrom-(?:purple|violet|indigo|fuchsia)-\\d{3}\\b[^\"'`]*\\bto-(?:pink|purple|blue|indigo|violet)-\\d{3}\\b", "weight": 3, "message": "gradiente violeta no Tailwind", "fix": "cor de marca dos tokens"},
+    {"id": "U-GRADIENT-TEXT", "regex": "(bg-clip-text[^\"'`]*text-transparent|-webkit-background-clip:\\s*text)", "weight": 2, "message": "texto com gradiente", "fix": "texto na cor do texto; destaque por peso ou tamanho"},
+    {"id": "U-GLASS", "regex": "backdrop-(?:filter:\\s*blur|blur-(?:sm|md|lg|xl|2xl|3xl))", "weight": 1, "message": "vidro fosco (glassmorphism)", "fix": "só onde há conteúdo atrás que precise aparecer"},
+    {"id": "U-CARD-GENERIC", "regex": "rounded-(?:2xl|3xl)[^\"'`]*shadow-(?:lg|xl|2xl)|shadow-(?:lg|xl|2xl)[^\"'`]*rounded-(?:2xl|3xl)", "weight": 1, "message": "cartão genérico (raio grande + sombra grande)", "fix": "raio e sombra dos tokens"},
+    {"id": "U-EMOJI-ICON", "regex": ">\\s*[\\U0001F300-\\U0001FAFF\\u2600-\\u27BF]\\s*<", "weight": 2, "message": "emoji no lugar de ícone", "fix": "ícone do conjunto do projeto"},
+    {"id": "U-LOREM", "regex": "\\b(lorem ipsum|john doe|jane doe|acme (?:inc|corp)|example\\.com)\\b", "weight": 2, "message": "conteúdo de exemplo esquecido na tela", "fix": "conteúdo real ou estado vazio"},
+    {"id": "U-HERO-CLICHE", "regex": "\\b(supercharge|transform your|the future of|reimagin(?:e|ed)|all-in-one platform|turbine|revolucione|o futuro d[oa])\\b", "weight": 2, "message": "chamada de hero clichê", "fix": "o que o produto faz, em uma frase concreta"}
+  ],
+  "code": [
+    {"id": "C-NARRATE", "regex": "^\\s*(?:#|//)\\s*(?:import(?:ing|a|ar)?|initiali[sz]e|inicializ|define|defin(?:e|ir) a|create|cria(?:r)? (?:a|o|uma|um)|loop through|percorre|return(?:s)? the|retorna (?:o|a)|set the|this function|esta função|call the|chama a)\\b", "weight": 1, "message": "comentário que narra o código", "fix": "apague ou diga o porquê"},
+    {"id": "C-SWALLOW-PY", "regex": "except(?:\\s+Exception)?(?:\\s+as\\s+\\w+)?:\\s*(?:\\n\\s*)?pass\\b", "weight": 3, "message": "erro engolido (except ... pass)", "fix": "trate, registre ou deixe subir"},
+    {"id": "C-SWALLOW-JS", "regex": "catch\\s*(?:\\(\\s*\\w*\\s*\\))?\\s*\\{\\s*\\}", "weight": 3, "message": "erro engolido (catch vazio)", "fix": "trate, registre ou deixe subir"},
+    {"id": "C-CONSOLE", "regex": "^\\s*console\\.log\\(", "weight": 1, "message": "console.log esquecido", "fix": "logger do projeto ou remova"},
+    {"id": "C-NAME", "regex": "\\b(?:data|result|temp|tmp|item|value|handle\\w+|helper|util)\\d\\b|\\b(?:foo|bar|baz)\\b", "weight": 1, "message": "nome genérico numerado", "fix": "nome do que é"},
+    {"id": "C-TODO-AI", "regex": "(?:#|//)\\s*(?:TODO|FIXME):?\\s*(?:implement(?: this)?|add (?:error handling|validation)|implementar|adicionar tratamento)\\b", "weight": 2, "message": "TODO de esqueleto gerado", "fix": "implemente ou registre como pendência"},
+    {"id": "C-AS-ANY", "regex": "\\bas any\\b|:\\s*any\\b", "weight": 1, "message": "any no TypeScript", "fix": "tipo de verdade"}
+  ]
+}

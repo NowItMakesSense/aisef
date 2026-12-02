@@ -39,3 +39,4 @@ Cada decisão tem data, contexto, o que foi decidido e as consequências. Para m
 | [0033](0033-codigo-inline-e-pacote-baixado-perguntam.md) | Código inline, home inteira e pacote baixado na hora perguntam | 2026-11-25 |
 | [0034](0034-verificacao-de-ui-independente.md) | UI declarada, provada num navegador real e verificada por quem não a fez | 2026-11-28 |
 | [0035](0035-modos-de-design.md) | Um agente frontend com modos de design, e a skill sai do modo | 2026-12-02 |
+| [0036](0036-checagem-de-cara-de-ia.md) | Cara de IA é checada em três frentes, sem modelo, e só lê | 2026-12-02 |

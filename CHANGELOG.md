@@ -2,6 +2,18 @@
 
 ## Não lançado
 
+### Skill `aisef-unslop`: o projeto está com cara de IA? (V-03)
+- Checagem determinística, sem modelo, em três frentes:
+  - **texto** (README, docs, CHANGELOG e os textos da tela): "não é X, é Y", "vale ressaltar", palavra de vitrine ("robusto", "jornada", "ecossistema"), conector de redação escolar, aposto entre travessões, emoji em título, lista com rótulo em negrito em toda linha; em português e em inglês;
+  - **interface** (CSS, Tailwind, marcação): gradiente violeta, texto com gradiente, vidro fosco, cartão genérico, emoji no lugar de ícone, lorem ipsum, chamada de hero clichê;
+  - **código**: comentário que narra, erro engolido, `console.log` esquecido, nome genérico numerado, TODO de esqueleto, `any`.
+- Nota de 0 a 10 por frente, achados com `arquivo:linha` e correção, e a tendência desde a checagem anterior. **Frente sem arquivo sai "não medida", nunca 10.** O mesmo padrão no mesmo arquivo conta no máximo 3 vezes.
+- Só lê. Corrigir é outro passo, com o OK do usuário. Com o `unslop` instalado, os scanners dele somam à frente de texto.
+- Relatório em `.aisef/reports/slop/` (schema `core/slop-report.schema.v0.1.json`); `--no-save` só mostra. O painel mostra a última nota e a tendência na aba Histórico.
+- Opcional: `"slop_check": "on_acceptance"` no `config.json` liga o aviso `SLOP-REPORT-MISSING` para feature aguardando aceite sem checagem depois do último trabalho.
+- Teste de fogo: README do AISEF, texto 7,4 (listas com rótulo em negrito); HireMe, texto 9,1, código 10, interface não medida (o projeto não tem UI).
+- ADR 0036. Testes em `core/test_slop_report.py` (33).
+
 ### Modos de design por fatia: cada trabalho de UI com a sua skill (V-02)
 - A fatia de UI declara o que é o trabalho em `ui_design.modes`, e o pacote de contexto entrega ao `frontend` (e ao `implementer`) só a skill daquele modo, com o uso em poucas linhas e a evidência que ele pede. O texto da skill não entra no pacote: o agente a carrega pela ferramenta Skill.
 

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisef.dev/schemas/slop-report.schema.v0.1.json",
+  "title": "AISEF Slop Report",
+  "description": "V-03 (0.18): o projeto esta com cara de IA? Saida do slop_report.py, so leitura. Nota de 0 a 10 por frente (10 = nada achado; null = frente nao medida, nunca 10).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "project", "fronts", "trend", "previous", "read_only"],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "project": { "type": "string" },
+    "path": { "type": "string" },
+    "read_only": { "const": true },
+    "previous": { "type": ["string", "null"] },
+    "trend": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "text": { "type": ["number", "null"] }, "ui": { "type": ["number", "null"] }, "code": { "type": ["number", "null"] } }
+    },
+    "fronts": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": { "text": { "$ref": "#/$defs/front" }, "ui": { "$ref": "#/$defs/front" }, "code": { "$ref": "#/$defs/front" } }
+    }
+  },
+  "$defs": {
+    "front": {
+      "type": "object", "additionalProperties": false,
+      "required": ["score", "files", "lines", "findings", "by_pattern", "measured"],
+      "properties": {
+        "score": { "type": ["number", "null"], "minimum": 0, "maximum": 10 },
+        "files": { "type": "integer", "minimum": 0 },
+        "lines": { "type": "integer", "minimum": 0 },
+        "measured": { "type": "boolean" },
+        "unslop": { "type": "string" },
+        "deeper": { "type": "string" },
+        "by_pattern": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } },
+        "findings": {
+          "type": "array", "maxItems": 400,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["file", "line", "pattern", "weight", "message", "fix"],
+            "properties": {
+              "file": { "type": "string" }, "line": { "type": "integer", "minimum": 1 },
+              "pattern": { "type": "string", "pattern": "^[A-Z][A-Z0-9-]+$" },
+              "weight": { "enum": [1, 2, 3] }, "message": { "type": "string" }, "fix": { "type": "string" },
+              "excerpt": { "type": "string", "maxLength": 160 }
+            }
+          }
+        }
+      }
+    }
+  }
+}
