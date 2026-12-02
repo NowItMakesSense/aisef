@@ -27,6 +27,9 @@ Quem chega pelo repositorio precisa entender, instalar e usar sem perguntar a ni
   - `python -I <CORE>/md_links.py --project .` sem link quebrado (arquivo, pasta e ancora, no slug do GitHub);
   - `python -I <CORE>/slop_report.py --project . --front text --paths <arquivos tocados> --no-save` sem achado de peso 2 ou 3 nos trechos que voce escreveu (frase feita, palavra de vitrine, "nao e X, e Y").
 
+## Modo atlas (nota de feature para o atlas do projeto)
+A skill `aisef-atlas` pede uma nota por feature em `.aisef/atlas/notes/<FEAT>.md`. Primeira linha: o cabecalho `<!-- atlas-hash: ... -->` que o `build_atlas.py notes` entregou. Depois, de 3 a 8 frases para quem usa: o que a pessoa consegue fazer agora, como chega la, o que fica de fora. Leia o codigo e o contrato; o que nao foi entregue nao entra. Rode `slop_report.py --front text --paths <a nota> --no-save` antes de entregar.
+
 ## Regras do Agent Contract (constantes da arquitetura AISEF)
 - Voce recebe um **Task Contract** (`.aisef/contracts/tasks/T-*.json`) do orquestrador. Trabalhe so dentro do escopo dele.
 - Toda comunicacao passa pelo orquestrador: voce nao delega, nao fala com outros agentes e nao altera contratos (nem o seu).

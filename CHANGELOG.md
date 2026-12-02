@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### Atlas do projeto: o contexto inteiro num HTML (N-02)
+- **`core/build_atlas.py`** gera, sem modelo e sem rede, um HTML único (`docs/atlas/index.html` por padrão, ou `.aisef/atlas/` para não versionar) com:
+  - visão: discovery, arquitetura adotada e ADRs;
+  - por feature: o que faz para o usuário, requisitos, histórias, regras, critérios, fatias com estado e os arquivos que cada uma tocou, desenho técnico (componentes, dados, ameaças) e riscos;
+  - domínio (`.aisef/domain/*.md`) e mapa do código (pasta → features que a criaram ou mudaram);
+  - busca e índice no próprio HTML, impressão tratada, tema claro e escuro.
+- "O que faz para o usuário" vem de uma nota curta por feature, escrita pelo `doc-updater` (modo atlas). Sem nota, entra o objetivo do contrato. A nota guarda o hash dos arquivos da feature; se o código muda depois, ela sai marcada para refazer, e `build_atlas.py notes` lista o que falta.
+- Segredos passam pela máscara do painel, aplicada no texto de origem; o log bruto não entra.
+- Skill nova `aisef-atlas` (notas que faltam, depois o build). O atlas do HireMe passou na sonda de UI sem achado, depois de três correções que ela apontou (rolagem suave atrasando o foco, URL longa estourando 320 px, links pequenos no mapa do código).
+- Testes em `core/test_atlas.py` (26).
+
 ### Documentação para o GitHub: modo github do `doc-updater` (N-01)
 - O `doc-updater` ganha o modo github: README com o que é, instalação e uso que ele roda antes de escrever, configuração e licença; CONTRIBUTING; `docs/` com índice; Mermaid no lugar de imagem quando der; links relativos; nada de badge que não se verifica.
 - **`core/md_links.py`** (novo, sem rede): confere links relativos, pastas e âncoras do Markdown pelo slug do GitHub (acentos, títulos repetidos com `-1`, `id` explícito), em links inline, de referência e em `<a>`/`<img>`. Acusa também link para fora do repositório. Ignora código e links externos. É a prova determinística do modo, junto da checagem de texto da `aisef-unslop`.

@@ -38,6 +38,7 @@ SUITES = [
     ("modos de design e skills por fatia (V-02)", [os.path.join(CORE, "test_design_modes.py")]),
     ("checagem de cara de IA (V-03)", [os.path.join(CORE, "test_slop_report.py")]),
     ("links do Markdown e modo github (N-01)", [os.path.join(CORE, "test_docs_links.py")]),
+    ("atlas do projeto em HTML (N-02)", [os.path.join(CORE, "test_atlas.py")]),
     ("painel: ligacoes entre features", [os.path.join(CORE, "test_panel_links.py")]),
     ("painel: custo estimado na moeda local", [os.path.join(CORE, "test_panel_cost.py")]),
     ("gateway: Git por risco (F-03)", [os.path.join(HOOKS, "test_git_risk.py")]),
