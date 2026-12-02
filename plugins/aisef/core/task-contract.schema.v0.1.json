@@ -61,6 +61,14 @@
         }
       }
     },
+    "ui_design": {
+      "type": "object", "additionalProperties": false, "required": ["modes"],
+      "description": "Opcional (V-02, 0.18): modos de design da fatia de UI. Cada modo traz a skill que o frontend carrega (core/design-skills.v0.1.json): component -> Taste, page -> UI/UX Pro Max, recreate -> emil-design-eng, motion -> GSAP, 3d -> img2threejs. Os tokens de design continuam mandando.",
+      "properties": {
+        "modes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["component", "page", "recreate", "motion", "3d"] } },
+        "reference": { "type": "string", "minLength": 3, "description": "URL ou caminho da imagem de referencia. Exigida em recreate e 3d. Copia-se estrutura e ritmo, nunca logo, marca, texto ou imagem de terceiros." }
+      }
+    },
     "reopen_cycle": { "type": "integer", "minimum": 1, "default": 1, "description": "Ciclo da feature (reabertura cria novo ciclo)." },
     "review": {
       "type": "object", "additionalProperties": false,

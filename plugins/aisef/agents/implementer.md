@@ -38,6 +38,7 @@ Sem segredos e sem raciocinio interno em nenhum dos dois.
 
 ## UI: responsividade, conteudo alcancavel e interacao (quando a tarefa toca UI)
 **1. Antes de codar, declare.** O pacote de contexto traz `mandatory.ui.behavior` (a `ui_behavior` do contrato). Sem ela, pare e devolva ao orquestrador: rotas a testar; o que muda em cada faixa de largura (ex.: ate 480 px a tabela vira cartoes e os filtros vao para um menu); o que fazer quando o conteudo nao cabe (`wrap`, `scroll_visible`, `drag`, `more`, `truncate_accessible`, `paginate`); os gestos esperados (`drag`, `swipe`, `wheel`, `keyboard`, `hover`, `long_press`, `click`) e os estados (vazio, carregando, erro, conteudo demais, de menos).
+**Skills de design:** com `ui_design.modes` na fatia, carregue pela ferramenta Skill so as de `mandatory.ui.skills` (component: Taste; page: UI/UX Pro Max; recreate: emil-design-eng com a referencia; motion: GSAP; 3d: img2threejs) e junte a evidencia que cada modo pede. Os tokens de design continuam mandando.
 **2. Durante, regras fixas.**
 - Nada de largura fixa em conteiner de conteudo; `min-width: 0` em filho de flex e grid; nada de `100vw` dentro de pagina com barra.
 - Texto com `overflow: hidden` ou reticencias sempre com o texto inteiro acessivel (dica no foco e no toque, nome acessivel ou expandir).
