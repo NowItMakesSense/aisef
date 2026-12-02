@@ -42,7 +42,7 @@
     "motion": {
       "label": "animacao e transicao",
       "skill": "gsap-core",
-      "source": "GSAP oficial (greensock/gsap-skills): /plugin marketplace add greensock/gsap-skills",
+      "source": "GSAP oficial (greensock/gsap-skills, commit aed9cfd): /plugin marketplace add greensock/gsap-skills, ou as pastas skills/gsap-* em ~/.claude/skills",
       "support": ["animate", "animation-performance"],
       "use": [
         "Decida primeiro se deve animar (skill animate); depois implemente com GSAP (gsap-core, gsap-timeline, gsap-scrolltrigger) quando o projeto usa ou pode usar GSAP, ou com CSS e WAAPI quando nao pode ter dependencia.",
@@ -54,7 +54,7 @@
     "3d": {
       "label": "imagem transformada em modelo 3D (Three.js)",
       "skill": "img2threejs",
-      "source": "img2threejs (origem a confirmar na aisef-tooling: ha copias e versoes divergentes; fixar o commit)",
+      "source": "img2threejs/img2threejs (commit 0c0c49b, Apache-2.0), em ~/.claude/skills/img2threejs. A integracao opcional de visao de personagens baixa modelos MediaPipe do Google quando usada",
       "support": ["gsap-core"],
       "requires": ["reference"],
       "use": [

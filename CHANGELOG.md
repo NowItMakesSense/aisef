@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+### Skills externas dos modos instaladas e fixadas (V-01)
+- Origem conferida, código lido e commit fixado: GSAP (`greensock/gsap-skills`, `aed9cfd`, só texto), unslop (`theclaymethod/unslop`, `0f4a07f`) e img2threejs (`img2threejs/img2threejs`, `0c0c49b`; a integração opcional de visão de personagens baixa modelos MediaPipe quando usada). A `aisef-tooling` traz as três com o risco de cada uma, e o `design-skills.v0.1.json`, as origens.
+- O `doctor` avisa, em projeto com autoridade de design, as skills dos modos que faltam.
+- A `aisef-unslop` passa a ler os scanners do unslop pelo JSON que eles devolvem: frases por linha (`banned_phrase_scan`) e hábitos do documento (`structure_scan`). Os outros scripts dele (rede, git) nunca rodam daqui.
+
 ### Atlas do projeto: o contexto inteiro num HTML (N-02)
 - **`core/build_atlas.py`** gera, sem modelo e sem rede, um HTML único (`docs/atlas/index.html` por padrão, ou `.aisef/atlas/` para não versionar) com:
   - visão: discovery, arquitetura adotada e ADRs;

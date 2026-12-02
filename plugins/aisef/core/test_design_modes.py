@@ -141,6 +141,17 @@ try:
     check("tarefa entregue nao recebe aviso de modo", rules({"modes": ["3d"]}, status="completed") == [])
     check("sem modo, sem regra de modo", rules(None) == [])
 
+    # ------------------------------------------------------------ doctor (V-01)
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "hooks"))
+    import doctor  # noqa: E402
+    check("doctor quieto em projeto sem autoridade de design", doctor.design_skills_advice(proj) is None)
+    os.makedirs(path("design"), exist_ok=True)
+    with open(path("design", "tokens.json"), "w", encoding="utf-8") as fh:
+        fh.write("{}")
+    adv = doctor.design_skills_advice(proj) or ""
+    check("doctor lista as skills dos modos que faltam", "img2threejs (3d)" in adv and "aisef-tooling" in adv, adv)
+    check("doctor nao lista as instaladas", "ui-ux-pro-max" not in adv and "gsap-core" not in adv, adv)
+
     # ------------------------------------------------------------ agentes gerados
     for role in ("frontend", "implementer"):
         with open(os.path.join(ROOT, "plugins", "aisef", "agents", role + ".md"), encoding="utf-8") as fh:
