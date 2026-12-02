@@ -2,6 +2,17 @@
 
 ## Não lançado
 
+### Painel: "Equipe de agentes" refeita (V-04)
+- A tela responde se cada agente trabalhou bem, e não só quanto trabalhou:
+  - faixa de números: quantos agentes trabalharam, custo total, execuções repetidas na mesma fatia, reprovações dadas e o agente de maior custo;
+  - **tabela comparável**, agrupada por fase (constroem, revisam, validam, fora da equipe), ordenável por qualquer coluna pelo mouse ou pelo teclado: fatias, aprovadas de primeira, reprovações, custo, parte do total, modelo e esforço. No celular fica com as três métricas principais;
+  - **gaveta por agente**: responsabilidade, modelo, ferramentas, ativação, reprovações recebidas e dadas, retrabalho, custo, skills que carregou, fatias que executou e lições que citam o papel. O foco volta ao agente ao fechar;
+  - **parados com o motivo**: contrato não ativado, stack que o projeto não usa, ativo sem tarefa.
+- Dados novos, opcionais no `panel-data` (o painel antigo continua abrindo): `agents[].quality`, `profile`, `skills_used` e `idle_reason`, calculados em `core/panel_team.py`. Reprovação é `BLOCK` do revisor, critério obrigatório `not_met` do validador ou execução que falhou.
+- O hook de auditoria passa a registrar o uso da ferramenta Skill (só o nome e o agente, fora do log assinado) em `.aisef/runtime/skills.jsonl`.
+- Escolhida entre duas direções em protótipo com os dados do HireMe. A sonda de UI passou na tela sem achado depois de duas correções: o nome da tela cortado no topo em 768 px e uma regra antiga do painel que escondia a 3ª a 5ª coluna de toda tabela no celular.
+- Testes em `core/test_panel_team.py` (28).
+
 ### Skills externas dos modos instaladas e fixadas (V-01)
 - Origem conferida, código lido e commit fixado: GSAP (`greensock/gsap-skills`, `aed9cfd`, só texto), unslop (`theclaymethod/unslop`, `0f4a07f`) e img2threejs (`img2threejs/img2threejs`, `0c0c49b`; a integração opcional de visão de personagens baixa modelos MediaPipe quando usada). A `aisef-tooling` traz as três com o risco de cada uma, e o `design-skills.v0.1.json`, as origens.
 - O `doctor` avisa, em projeto com autoridade de design, as skills dos modos que faltam.

@@ -498,6 +498,8 @@ def build(project, out, schemas_dir, now=None):
             row["ui_board"] = os.path.relpath(board, out).replace(os.sep, "/")
     import slop_report
     views["slop"] = slop_report.latest(project)  # V-03: ultima checagem de cara de IA (aba Historico)
+    import panel_team  # V-04: qualidade, perfil, skills usadas e motivo de estar parado, por agente
+    panel_team.enrich(views["agents"], loaded["reports"], report_kind, project, panel_team.stacks(project))
     views["engineering"] = derive_engineering(loaded["blueprints"])
     views["attention"] = attention_summary(project, loaded, log)  # F-09
     import panel_cost

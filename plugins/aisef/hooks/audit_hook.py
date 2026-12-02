@@ -47,6 +47,23 @@ def shell_result(data):
     return out
 
 
+def _skill_used(project, data, inp):
+    """Uma linha por uso da ferramenta Skill em .aisef/runtime/skills.jsonl: so o nome da skill e quem a usou (os
+    argumentos podem carregar dado do usuario). Arquivo de runtime, fora do Git; recomeca acima de 512 KB."""
+    try:
+        sys.path.insert(1, HERE)
+        import agent_events
+        path = os.path.join(agent_events._runtime_dir(project), "skills.jsonl")
+        mode = "w" if os.path.exists(path) and os.path.getsize(path) > 512 * 1024 else "a"
+        rec = {"skill": str(inp.get("skill") or inp.get("command") or "")[:120], "agent_type": data.get("agent_type") or "orchestrator",
+               "agent_id": data.get("agent_id"), "session_id": data.get("session_id"),
+               "at": agent_events._now().isoformat(timespec="seconds")}
+        with open(path, mode, encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception as exc:
+        sys.stderr.write("AISEF: uso de skill nao registrado (%s)\n" % exc)
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -62,6 +79,9 @@ def main():
     tool = data.get("tool_name", "")
     inp = data.get("tool_input") or {}
     detail = {"tool": tool}
+    if tool == "Skill":  # V-04: qual skill cada agente carregou (painel, Equipe de agentes); fora do log assinado
+        _skill_used(project, data, inp)
+        return
     if tool in ("Bash", "PowerShell"):
         full = inp.get("command") or ""
         cmd = full[:MAX_COMMAND]

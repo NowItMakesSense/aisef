@@ -65,9 +65,11 @@ check("pontos e barras das linhas do tempo ganham area de toque de 24 px",
 
 rm = re.search(r'el\("button", \{ cls: "rm-c[^;]*?\}\);', js, re.S)
 check("celula do mapa de riscos tem nome acessivel (aria-label)", rm is not None and '"aria-label"' in rm.group(0))
-tm = re.search(r'el\("div", \{ cls: "tm-card"[^\[]*', js, re.S)
-check("cartao de agente rodando e focavel e e botao para o leitor de tela",
-      tm is not None and 'role: run ? "button"' in tm.group(0) and 'tabindex: run ? "0"' in tm.group(0))
+check("Equipe (V-04): agente na tabela e botao nativo com data-team (teclado e leitor de tela)",
+      'el("button", { type: "button", cls: "tt-name", "data-team": r.id' in js)
+check("Equipe (V-04): cabecalho ordenavel por botao, com aria-sort", 'cls: "tt-sort"' in js and '"aria-sort": on' in js)
+check("Equipe (V-04): no celular a tabela escapa da regra que esconde colunas 3 a 5",
+      re.search(r"table\.tt th:not\(\.tt-x\), table\.tt td:not\(\.tt-x\) \{ display: table-cell; \}", css) is not None)
 check("Enter e espaco acionam cartao role=button com data-agent/data-open",
       re.search(r'getAttribute\("role"\) === "button".*?data-agent.*?c\.click\(\)', js, re.S) is not None)
 
@@ -95,7 +97,7 @@ check("dica (data-tip) aparece tambem no foco do teclado e no toque",
       'addEventListener("focusin"' in js and re.search(r'addEventListener\("pointerdown", function \(e\) \{ if \(e\.pointerType === "mouse"\) return; var n = tipFor\(e\.target\)', js) is not None)
 check("texto cortado (inteiro so no title) vira dica no foco e no toque", "function tipTitle(n)" in js and 'getAttribute("data-tip") || tipTitle(n)' in js)
 check("gaveta devolve o foco a quem a abriu", "function restoreFocus()" in js and re.search(r"if \(had\) restoreFocus\(\)", js) is not None
-      and js.count("rememberOpener();") == 2)
+      and js.count("rememberOpener();") == 3)  # fatia, agente rodando e agente da equipe (V-04)
 check("ponto de atencao do mapa abre com clique e teclado (aria-expanded)",
       re.search(r'bt\.addEventListener\("click", function \(\) \{\s*var on = !mx\.classList\.contains\("open"\)', js) is not None and '"aria-expanded": "false" }, [icon(r[0])]' in js)
 check("tipo de decisao (texto SVG com role=button) responde a Enter e espaco",

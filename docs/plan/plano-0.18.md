@@ -23,7 +23,7 @@ Legenda: `[x]` feito, `[~]` em andamento, `[ ]` a fazer, `[u]` depende do usuár
 | 6 | V-03 | Skill `aisef-unslop`: o projeto está com cara de IA? | `[x]` |
 | 7 | N-01 | Documentação para o GitHub (evolui o `doc-updater`) | `[x]` |
 | 8 | N-02 | Atlas do projeto: documentação HTML de todo o contexto | `[x]` |
-| 9 | V-04 | Painel: refazer a página "Equipe de agentes" com o fluxo novo | `[ ]` |
+| 9 | V-04 | Painel: refazer a página "Equipe de agentes" com o fluxo novo | `[x]` |
 
 **Prioridade (pedido de 2026-11-27):** V-05, V-06 e V-07 vêm primeiro. É o problema que aparece hoje: componentes que não se adaptam à largura da tela, conteúdo escondido ou inacessível, e interação esperada que não existe (arrastar, por exemplo) sem que ninguém teste.
 

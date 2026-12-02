@@ -998,6 +998,29 @@ table.bm td, table.bm th { vertical-align: middle; }
 .bm-miss td { color: var(--faint); font-size: 12.5px; }
 .bm-miss .mono { color: var(--muted); }
 /* ---- Equipe: mapa da equipe e licoes ---- */
+/* V-04: Equipe de agentes, tabela comparavel por fase */
+.ts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 10px; padding: 16px 18px 4px; }
+.ts-k { border: 1px solid var(--rule); border-radius: var(--r-chip); padding: 10px 12px; background: var(--raised); min-width: 0; }
+.ts-k b { display: block; font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; } .ts-k span { font-size: 12px; color: var(--muted); }
+.tt-wrap { overflow-x: auto; padding: 8px 0 0; }
+table.tt th, table.tt td { padding: 8px 14px; }
+table.tt td.n, table.tt th.n { text-align: right; }
+.tt-sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 24px; color: var(--faint); font: 500 12px var(--font); border-radius: 4px; }
+.tt-sort:focus-visible, .tt-name:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+th[aria-sort] .tt-sort { color: var(--text); font-weight: 600; }
+tr.tt-g th { background: var(--ground-2); color: var(--muted); font: 600 11px var(--font); letter-spacing: .05em; text-transform: uppercase; padding: 6px 14px; }
+tr.tt-r { cursor: pointer; } tr.tt-r.on td { background: var(--run-soft); } tr.tt-r.out .tt-name b { color: var(--you); }
+.tt-name { all: unset; cursor: pointer; display: grid; min-height: 24px; border-radius: 4px; }
+.tt-name small { font-size: 11px; color: var(--faint); } .tt-warn { color: var(--you) !important; }
+.tt-bad { color: var(--fail); font-weight: 600; }
+table.tt .tm-bar { display: block; min-width: 80px; }
+.tt-idle { padding: 12px 18px 16px; border-top: 1px solid var(--rule); }
+.tt-idle h3 { font-size: 13px; margin: 0 0 8px; }
+.tt-why { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 8px 14px; padding: 6px 0; align-items: start; }
+.tt-wk { color: var(--muted); font-size: 12.5px; }
+.tt-why button.chip { cursor: pointer; min-height: 24px; }
+.tt-ls { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 4px; } .tt-ls small { color: var(--faint); }
+@media (max-width: 640px) { table.tt th:not(.tt-x), table.tt td:not(.tt-x) { display: table-cell; } table.tt .tt-x, .tt-name small { display: none; } .tt-why { grid-template-columns: minmax(0, 1fr); } table.tt { font-size: 12.5px; } table.tt th, table.tt td { padding: 8px 6px; } table.tt td:first-child, table.tt th:first-child { padding-left: 12px; } .tt-name b { overflow-wrap: anywhere; } }
 .tm { display: grid; gap: 14px; padding: 16px 18px; align-items: start; }
 .tm-col { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .tm-ch { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 0 2px 6px; border-bottom: 2px solid var(--edge); }
@@ -2216,12 +2239,13 @@ button.chip { display: inline-flex; align-items: center; }
   function markPressed() {
     Array.prototype.forEach.call(document.querySelectorAll(".node[data-open], .dnode[data-open], .fc-main[data-open]"), function (n) { n.setAttribute("aria-pressed", String(drawerId === n.getAttribute("data-open"))); });
     Array.prototype.forEach.call(document.querySelectorAll(".sub-node[data-agent]"), function (n) { n.setAttribute("aria-pressed", String(drawerId === "agent:" + n.getAttribute("data-agent"))); });
+    Array.prototype.forEach.call(document.querySelectorAll("tr.tt-r"), function (n) { n.classList.toggle("on", drawerId === "team:" + n.getAttribute("data-team")); });
   }
   // quem abriu a gaveta recebe o foco de volta ao fechar (antes o foco caia no body e o teclado voltava ao topo)
   function rememberOpener() {
     var a = document.activeElement, d = document.getElementById("drawer");
     if (!a || a === document.body || d.contains(a)) return;
-    drawerOpener = { el: a, open: a.getAttribute("data-open"), agent: a.getAttribute("data-agent") };
+    drawerOpener = { el: a, open: a.getAttribute("data-open"), agent: a.getAttribute("data-agent"), team: a.getAttribute("data-team") };
   }
   function restoreFocus() {
     var o = drawerOpener; drawerOpener = null;
@@ -2233,6 +2257,7 @@ button.chip { display: inline-flex; align-items: center; }
     if (t && !t.getClientRects().length) t = null;
     if (!t && o.open) t = vis('#view [data-open="' + o.open + '"]');
     if (!t && o.agent) t = vis('#view [data-agent="' + o.agent + '"]');
+    if (!t && o.team) t = vis('#view button[data-team="' + o.team + '"]');
     (t || document.getElementById("main")).focus();
   }
   function closeDrawer() {
@@ -2243,6 +2268,8 @@ button.chip { display: inline-flex; align-items: center; }
     if (had) restoreFocus(); else drawerOpener = null;
   }
   document.addEventListener("click", function (e) {
+    var tm = e.target.closest && e.target.closest("[data-team]");
+    if (tm) { var tb = tm.tagName === "BUTTON" ? tm : tm.querySelector("button[data-team]"); if (tb) tb.focus(); openTeam(tm.getAttribute("data-team"), true); return; }
     var ag = e.target.closest && e.target.closest("[data-agent]");
     if (ag && agentById(ag.getAttribute("data-agent"))) { openAgent(ag.getAttribute("data-agent"), true); return; }
     var n = e.target.closest && e.target.closest("[data-open]");
@@ -2924,47 +2951,125 @@ button.chip { display: inline-flex; align-items: center; }
   }
 
   // ---- Equipe: mapa da equipe e licoes ----
-  function teamMap() {
-    var c = D.cost || {}, costBy = {}, tot = c.total_usd || 0, M = function (v) { return money(v, c); };
+  // V-04: Equipe de agentes. Faixa de numeros, tabela comparavel por fase (ordenavel por qualquer coluna), gaveta por
+  // agente e os parados com o motivo. quality, profile, skills_used e idle_reason sao opcionais: sem eles (painel de
+  // dados antigos), a tela mostra o que tem e as colunas ficam com traco.
+  var TEAM_PH = [["build", "Constroem"], ["review", "Revisam"], ["validate", "Validam"], ["other", "Fora da equipe"]];
+  var teamSort = (function () { try { var s = JSON.parse(store("teamsort") || "null"); return s && s.k ? s : { k: "usd", dir: -1 }; } catch (e) { return { k: "usd", dir: -1 }; } })();
+  function teamRows() {
+    var c = D.cost || {}, costBy = {}, seen = {}, rows = [];
     (c.by_agent || []).forEach(function (x) { costBy[x.agent] = x; });
-    var running = {};
-    B().agents.forEach(function (a) { if (a.running) running[String(a.agent_type || "").split(":").pop()] = a; });
-    var ids = {}, roles = {}, cols = { build: [], review: [], validate: [], other: [] }, idle = [];
-    var BUILTIN = /^(general-purpose|explore|plan|claude|web-fetch|statusline-setup|claude-code-guide)$/i;
-    function kindOf(r) { return /validator/.test(r) ? "validate" : /review|security|analyzer|hunter|evaluator|a11y/.test(r) ? "review" : "build"; }
-    var UNIT = { build: "execuções", review: "revisões", validate: "validações" };
+    function phaseOf(a, p, w) {
+      if (a.role === "validator" || w.validations) return "validate";
+      if (p.kind) return p.kind === "executor" ? "build" : "review";
+      return w.reviews && !w.executed ? "review" : /review|security|analyzer|hunter|evaluator|a11y|verifier/.test(a.role || "") ? "review" : "build";
+    }
     (D.agents || []).forEach(function (a) {
-      ids[a.agent_id] = 1; if (a.role) roles[a.role] = a.agent_id;
-      var cost = costBy[a.agent_id] || (a.role ? costBy[a.role] : null);
-      if (cost && !costBy[a.agent_id]) costBy[a.agent_id] = cost;
-      var w = a.work || {}, kind = w.validations ? "validate" : w.executed ? "build" : w.reviews ? "review" : a.tasks_assigned_total ? "build" : cost ? kindOf(a.role || a.agent_id) : null;
-      if (!kind) { idle.push(a); return; }
-      var n = w.validations || w.executed || w.reviews || a.tasks_assigned_total || (cost ? cost.runs : 0);
-      cols[kind].push({ a: a, n: n, unit: w.validations ? "validadas" : w.executed ? "executadas" : w.reviews ? "revisadas" : a.tasks_assigned_total ? "atribuídas" : UNIT[kind] });
+      if (a.role === "orchestrator") return;
+      var w = a.work || {}, q = a.quality || null, p = a.profile || {}, cost = costBy[a.agent_id] || costBy[a.role] || null;
+      seen[a.agent_id] = seen[a.role] = 1;
+      var n = (w.executed || 0) + (w.reviews || 0) + (w.validations || 0) || a.tasks_assigned_total || 0;
+      var idle = !n && !cost;
+      rows.push({ a: a, id: a.agent_id, name: a.name || a.role, role: a.role, ph: idle ? "idle" : phaseOf(a, p, w), n: n, q: q, p: p,
+        usd: cost ? cost.usd : 0, runs: cost ? cost.runs : 0, skills: a.skills_used || [],
+        first: q && q.executed ? q.first_pass / q.executed : null,
+        rej: q ? (q.executed ? q.rejections_received : q.rejections_given) : null, rework: q ? q.rework_runs : null,
+        why: a.idle_reason || (idle ? "sem trabalho registrado" : null) });
     });
     (c.by_agent || []).forEach(function (x) {
-      if (ids[x.agent] || roles[x.agent] || x.agent === "?") return;
-      var k = BUILTIN.test(x.agent) ? "other" : kindOf(x.agent);
-      cols[k].push({ a: { agent_id: x.agent, name: x.agent === "general-purpose" ? "Agente genérico" : x.agent }, n: x.runs, unit: k === "other" ? "execuções" : UNIT[k], outside: k === "other" });
+      if (seen[x.agent] || x.agent === "?") return;
+      rows.push({ a: { agent_id: x.agent }, id: x.agent, name: x.agent === "general-purpose" ? "Agente genérico" : x.agent, role: x.agent, ph: "other",
+        n: x.runs, q: null, p: {}, usd: x.usd, runs: x.runs, skills: [], first: null, rej: null, rework: null, outside: true });
     });
-    function card(it) {
-      var cost = costBy[it.a.agent_id], run = running[it.a.agent_id];
-      return el("div", { cls: "tm-card" + (it.outside ? " out" : "") + (run ? " live" : ""), "data-agent": run ? run.agent_id : null,
-        role: run ? "button" : null, tabindex: run ? "0" : null, "aria-label": run ? "Abrir " + (it.a.name || it.a.agent_id) + ", rodando agora" : null }, [
-        el("div", { cls: "tm-h" }, [glyph(run ? "run" : it.outside ? "you" : "done"), el("span", { cls: "tm-n" }, [el("b", { text: it.a.name || it.a.agent_id }), el("small", { cls: "mono", text: it.a.agent_id })])]),
-        el("div", { cls: "tm-m" }, [el("span", {}, [el("b", { cls: "num", text: String(it.n) }), " " + it.unit]), cost ? el("span", {}, [el("b", { cls: "num", text: M(cost.usd) }), " · " + pct(cost.usd, tot) + "%"]) : el("span", { cls: "tm-nc", text: "sem custo registrado" })]),
-        cost ? el("span", { cls: "tm-bar" }, [el("i", { style: "width:" + Math.max(2, pct(cost.usd, tot)) + "%" })]) : null,
-        it.outside ? el("small", { cls: "tm-warn", text: "fora da equipe: sem contrato nem teto de permissão próprio" }) : null]);
-    }
-    var COLS = [["build", "Constroem"], ["review", "Revisam"], ["validate", "Validam"], ["other", "Fora da equipe"]].filter(function (k) { return cols[k[0]].length; });
-    var grid = el("div", { cls: "tm", style: "grid-template-columns: repeat(" + COLS.length + ", minmax(0, 1fr))" }, COLS.map(function (k) {
-      var items = cols[k[0]].sort(function (p, q) { return ((costBy[q.a.agent_id] || {}).usd || 0) - ((costBy[p.a.agent_id] || {}).usd || 0) || q.n - p.n; });
-      var sum = items.reduce(function (p, it) { return p + ((costBy[it.a.agent_id] || {}).usd || 0); }, 0);
-      return el("section", { cls: "tm-col " + k[0] }, [el("div", { cls: "tm-ch" }, [el("b", { text: k[1] }), el("span", { text: plural(items.length, "agente", "agentes") + (sum ? " · " + M(sum) : "") })])].concat(items.map(card)));
+    return rows;
+  }
+  function teamStrip(rows, tot, M) {
+    var team = rows.filter(function (r) { return !r.outside; }), act = team.filter(function (r) { return r.ph !== "idle"; });
+    var rework = 0, given = 0, top = null;
+    team.forEach(function (r) { if (r.q) { rework += r.q.rework_runs || 0; given += r.q.rejections_given || 0; } });
+    rows.forEach(function (r) { if (!top || r.usd > top.usd) top = r; });
+    var ks = [[act.length + " de " + team.length, "agentes trabalharam"], [tot ? M(tot) : "—", "custo total estimado"],
+      [String(rework), "execuções repetidas na mesma fatia"], [String(given), "reprovações dadas por revisores e validador"]];
+    if (top && top.usd) ks.push([top.name, "maior custo · " + pct(top.usd, tot) + "% do total"]);
+    return el("div", { cls: "ts" }, ks.map(function (k) { return el("div", { cls: "ts-k" }, [el("b", { cls: "num", text: k[0] }), el("span", { text: k[1] })]); }));
+  }
+  function teamTable() {
+    var c = D.cost || {}, tot = c.total_usd || 0, M = function (v) { return money(v, c); }, rows = teamRows();
+    var COLS = [["name", "Agente", ""], ["n", "Fatias", "n"], ["first", "De primeira", "n"], ["rej", "Reprovações", "n tt-x"], ["usd", "Custo", "n"], ["part", "Parte", "tt-x"], ["model", "Modelo · esforço", "tt-x"]];
+    function val(r, k) { return k === "name" ? String(r.name).toLowerCase() : k === "part" || k === "usd" ? r.usd : k === "model" ? String(r.p.model || "") : r[k] === null || r[k] === undefined ? -1 : r[k]; }
+    var head = el("tr", {}, COLS.map(function (col) {
+      var k = col[0] === "part" ? "usd" : col[0], on = teamSort.k === k;
+      var b = el("button", { type: "button", cls: "tt-sort", "data-k": k, text: col[1] + (on ? (teamSort.dir < 0 ? " ▾" : " ▴") : "") });
+      b.addEventListener("click", function () {
+        teamSort = { k: k, dir: teamSort.k === k ? -teamSort.dir : (k === "name" || k === "model" ? 1 : -1) };
+        store("teamsort", JSON.stringify(teamSort)); render(false);
+        var again = document.querySelector('#view th:not(.tt-x) .tt-sort[data-k="' + k + '"]') || document.querySelector('#view .tt-sort[data-k="' + k + '"]');
+        if (again) again.focus();
+      });
+      return el("th", { cls: col[2], scope: "col", "aria-sort": on && col[0] !== "part" ? (teamSort.dir < 0 ? "descending" : "ascending") : null }, [b]);
     }));
-    var idleBox = idle.length ? el("details", { cls: "tm-idle", "data-dk": "team-idle" }, [el("summary", {}, [plural(idle.length, "agente com contrato ainda sem trabalho", "agentes com contrato ainda sem trabalho")]),
-      el("div", { cls: "tm-chips" }, idle.map(function (a) { return el("span", { cls: "chip", title: a.agent_id, text: a.name }); }))]) : null;
-    return el("div", {}, [grid, idleBox]);
+    var body = el("tbody");
+    TEAM_PH.forEach(function (ph) {
+      var grp = rows.filter(function (r) { return r.ph === ph[0]; });
+      if (!grp.length) return;
+      grp.sort(function (x, y) { var a = val(x, teamSort.k), b = val(y, teamSort.k); return (a < b ? -1 : a > b ? 1 : 0) * teamSort.dir || y.usd - x.usd; });
+      body.appendChild(el("tr", { cls: "tt-g" }, [el("th", { scope: "rowgroup", colspan: "7", text: ph[1] + " · " + plural(grp.length, "agente", "agentes") })]));
+      grp.forEach(function (r) {
+        var q = r.q, first = q && q.executed ? q.first_pass + "/" + q.executed : "—";
+        var rej = r.rej === null ? "—" : String(r.rej);
+        body.appendChild(el("tr", { cls: "tt-r" + (r.outside ? " out" : ""), "data-team": r.id }, [
+          el("td", {}, [el("button", { type: "button", cls: "tt-name", "data-team": r.id, "aria-label": "Abrir " + r.name + (r.outside ? " (fora da equipe)" : "") }, [
+            el("b", { text: r.name }), r.outside ? el("small", { cls: "tt-warn", text: "sem contrato nem teto de permissão próprio" }) : el("small", { cls: "mono", text: r.role })])]),
+          el("td", { cls: "n num", text: String(r.n) }), el("td", { cls: "n num", text: first }),
+          el("td", { cls: "n tt-x num" + (r.rej ? " tt-bad" : ""), text: rej }), el("td", { cls: "n num", text: r.usd ? M(r.usd) : "—" }),
+          el("td", { cls: "tt-x" }, [el("span", { cls: "tm-bar", title: pct(r.usd, tot) + "% do custo" }, [el("i", { style: "width:" + Math.max(r.usd ? 2 : 0, pct(r.usd, tot)) + "%" })])]),
+          el("td", { cls: "tt-x mono", text: r.p.model ? r.p.model + (r.p.effort ? " · " + r.p.effort : "") : "—" })]));
+      });
+    });
+    var idle = rows.filter(function (r) { return r.ph === "idle"; }), why = {};
+    idle.forEach(function (r) { (why[r.why] = why[r.why] || []).push(r); });
+    var idleBox = idle.length ? el("div", { cls: "tt-idle" }, [el("h3", { text: "Parados, com o motivo (" + idle.length + ")" })].concat(Object.keys(why).sort().map(function (k) {
+      return el("div", { cls: "tt-why" }, [el("span", { cls: "tt-wk", text: k }), el("span", { cls: "tm-chips" }, why[k].map(function (r) {
+        return el("button", { type: "button", cls: "chip", "data-team": r.id, text: r.name });
+      }))]);
+    }))) : null;
+    return el("div", {}, [teamStrip(rows, tot, M), el("div", { cls: "tt-wrap" }, [el("table", { cls: "tt" }, [el("thead", {}, [head]), body])]), idleBox]);
+  }
+  function openTeam(id, focus) {
+    var r = teamRows().filter(function (x) { return x.id === id; })[0], drawer = document.getElementById("drawer");
+    if (!r) { closeDrawer(); return; }
+    drawerId = "team:" + id;
+    var c = D.cost || {}, tot = c.total_usd || 0, q = r.q || {}, p = r.p || {};
+    var g = document.getElementById("d-glyph"); g.className = "glyph " + ST[r.ph === "idle" ? "todo" : "done"].cls; g.textContent = ""; g.appendChild(icon("i-users"));
+    document.getElementById("d-title").textContent = r.name;
+    document.getElementById("d-sub").textContent = (r.role || "") + " · " + ((TEAM_PH.filter(function (x) { return x[0] === r.ph; })[0] || [0, "parado"])[1]).toLowerCase();
+    var b = document.getElementById("d-body"); b.textContent = "";
+    if (p.responsibility) b.appendChild(el("p", { cls: "dec-opt", style: "margin:0", text: p.responsibility }));
+    if (r.why) b.appendChild(el("div", { cls: "cell st-you" }, [glyph("you"), el("span", { text: "Parado: " + r.why })]));
+    var kv = el("dl", { cls: "kv" });
+    [["Modelo", p.model ? p.model + (p.effort ? " · esforço " + p.effort : "") : "—"], ["Ferramentas", (p.tools || []).join(", ") || "—"],
+     ["Ativação", p.activation ? p.activation + (p.tier === "extended" ? " · equipe estendida" : "") : "—"],
+     ["Fatias", plural(r.n, "fatia", "fatias") + (q.executed ? " · " + q.first_pass + " de " + q.executed + " aprovadas de primeira" : "")],
+     ["Reprovações", q.executed !== undefined ? q.rejections_received + " recebidas · " + q.rejections_given + " dadas" : "—"],
+     ["Retrabalho", q.rework_runs !== undefined ? plural(q.rework_runs, "execução repetida", "execuções repetidas") : "—"],
+     ["Custo", r.usd ? money(r.usd, c) + " · " + pct(r.usd, tot) + "% do total · " + plural(r.runs, "execução", "execuções") : "sem custo registrado"]
+    ].forEach(function (x) { kv.appendChild(el("dt", { text: x[0] })); kv.appendChild(el("dd", { text: x[1] })); });
+    b.appendChild(kv);
+    b.appendChild(el("div", {}, [el("h4", { text: "Skills que carregou" }), r.skills.length ? el("div", { cls: "tm-chips" }, r.skills.map(function (s) { return el("span", { cls: "chip", text: s.skill + " ×" + s.uses }); }))
+      : el("p", { cls: "dec-opt", text: "Nenhuma registrada (o registro começou na 0.18)." })]));
+    var mine = (D.tasks || []).filter(function (t) { return t.agent_id === id; });
+    if (mine.length) b.appendChild(el("div", {}, [el("h4", { text: "Fatias que executou" }), el("div", { cls: "stackv" }, mine.slice(0, 30).map(function (t) {
+      var bt = byId(t.task_id);
+      return el("button", { cls: "agent-link", type: "button", "data-open": bt ? t.task_id : null, disabled: bt ? null : "" }, [glyph(bt ? bt.st : "done"),
+        el("span", { cls: "al-t" }, [el("b", { text: t.task_id + " · " + clip(t.title, 50) }), el("span", { cls: "al-s", text: lab(t.status) + (t.rejection_count ? " · " + plural(t.rejection_count, "reprovação", "reprovações") : "") })])]);
+    }))]));
+    var ls = (L().learning || []).filter(function (l) { return r.role && (String(l.trigger) + " " + String(l.action)).toLowerCase().indexOf(String(r.role).toLowerCase()) >= 0; });
+    if (ls.length) b.appendChild(el("div", {}, [el("h4", { text: "Lições que citam este papel" }), el("ul", { cls: "tt-ls" }, ls.map(function (l) {
+      return el("li", {}, [el("span", { cls: "mono", text: l.id + " " }), clip(l.action, 140), el("small", { text: l.applied ? " · resolveu " + l.succeeded + " de " + l.applied : " · nunca aplicada" })]);
+    }))]));
+    drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false");
+    markPressed();
+    if (focus) { rememberOpener(); document.getElementById("d-close").focus(); }
   }
   function lessonCards() {
     var ls = L().learning || [];
@@ -3058,7 +3163,7 @@ button.chip { display: inline-flex; align-items: center; }
     },
     agentes: function () {
       return [titleRow("Equipe de agentes", "Quem constrói, revisa e valida, quanto custa cada papel e o que o projeto já aprendeu."),
-        panel("p-team", "Mapa da equipe", "a barra é a parte de cada agente no custo total", teamMap()),
+        panel("p-team", "A equipe lado a lado", "se cada agente trabalhou bem, com que trabalha e quanto custou; clique num agente para abrir a gaveta", teamTable()),
         panel("p-lessons", "Lições aprendidas", "quantas vezes cada lição foi usada e se resolveu quando foi", lessonCards())];
     }
   };
@@ -3463,7 +3568,7 @@ button.chip { display: inline-flex; align-items: center; }
     document.getElementById("crumb").textContent = "";
     document.getElementById("crumb").appendChild(el("b", { text: m.project_id || "—" }));
     document.getElementById("crumb").appendChild(el("span", { text: "/" }));
-    document.getElementById("crumb").appendChild(el("span", { text: NAMES[cur] }));
+    document.getElementById("crumb").appendChild(el("span", { text: NAMES[cur], title: NAMES[cur] }));  // V-04: a sonda achou o nome cortado em 768 px
     var seal = document.getElementById("seal");
     // log integro: so o texto para leitor de tela; o selo visivel aparece apenas quando o log esta comprometido ou com ressalvas
     seal.className = "seal" + (ig.status === "ok" ? " quiet" : ig.status === "broken" ? " bad" : " warn");
@@ -3523,7 +3628,7 @@ button.chip { display: inline-flex; align-items: center; }
     markPan();
     lastPaint = Date.now();
     document.getElementById("foot-mirror").textContent = document.getElementById("foot").textContent;
-    if (drawerId && drawerId.indexOf("agent:") === 0) openAgent(drawerId.slice(6), false); else if (drawerId) openDrawer(drawerId, false);
+    if (drawerId && drawerId.indexOf("agent:") === 0) openAgent(drawerId.slice(6), false); else if (drawerId && drawerId.indexOf("team:") === 0) openTeam(drawerId.slice(5), false); else if (drawerId) openDrawer(drawerId, false);
     document.title = NAMES[cur] + " · Painel AISEF";
     if (!first) window.scrollTo(0, y);
   }
