@@ -184,8 +184,11 @@ class Browser:
             if self.proc.poll() is not None:
                 return None
             if os.path.exists(port_file):
-                with open(port_file, encoding="utf-8") as fh:
-                    first = fh.readline().strip()
+                try:   # no Windows o Chrome segura o arquivo enquanto o escreve (PermissionError): tenta de novo
+                    with open(port_file, encoding="utf-8") as fh:
+                        first = fh.readline().strip()
+                except OSError:
+                    first = ""
                 if first.isdigit():
                     return int(first)
             time.sleep(0.1)

@@ -2,6 +2,25 @@
 
 ## Não lançado
 
+### Agente `ui-verifier`: toda UI verificada com provas por quem não a fez (V-07)
+- Papel novo, avaliador e sem ferramenta de edição. Ele não confia na prova do executor:
+  - roda a sonda de novo, com saída própria (`.aisef/reports/ui/<T>/verify`);
+  - procura o que não foi declarado (contêiner que corta, componente que deveria arrastar, tabela larga no celular, conteúdo do pior caso);
+  - descreve a usabilidade em passos, cada passo com captura;
+  - dá o veredito (`APPROVE`, `WARNING`, `BLOCK`).
+- **Prancha de provas** (`core/ui_board.py`): um HTML único e offline, com o veredito, os achados com captura contornada, os gestos com antes e depois, as capturas por largura e o parecer em passos. Ela confere o hash de cada captura e mostra um alerta quando alguma foi trocada. O painel liga a prancha na gaveta da fatia.
+- Toda tarefa de UI ganha o `ui-verifier` entre os revisores. Ele é `tier: extended`: um projeto só de backend não o carrega. A primeira feature com fatia de UI declarada cria o rascunho do contrato, e ativar é decisão do usuário.
+- Regras novas, todas erro:
+  - `UI-VERIFY-MISSING`: fatia de UI validada sem `APPROVE` ou `WARNING` do verificador, ou cujo último veredito é `BLOCK`;
+  - `UI-VERIFY-SELF`: verificação que reaproveita a sonda do executor, ou assinada por quem executou;
+  - `UI-EVIDENCE-TAMPERED`: captura alterada depois do relatório.
+- A sonda ficou mais certeira:
+  - a captura da página inteira apagava as barras de rolagem do Chrome headless pelo resto da página, e a sonda passava a ver "sem barra" em toda rolagem; agora ela estica a altura e restaura;
+  - texto inline que quebra linha é medido por linha;
+  - só papéis interativos contam como clicáveis;
+  - capturas de uma rodada anterior não se misturam às novas.
+- ADR 0034. Testes em `core/test_ui_verifier.py` (26).
+
 ### Frontend declara como a tela se comporta e prova com a sonda (V-06)
 O `frontend` e o `implementer` passam a ter um processo de UI em três passos, igual para os dois (bloco gerado pelo `tools/gen_agents.py`):
 1. **Declarar antes de codar.** O Task Contract ganha `ui_behavior`: rotas a testar, o que muda em cada faixa de largura, o que fazer quando o conteúdo não cabe (`wrap`, `scroll_visible`, `drag`, `more`, `truncate_accessible`, `paginate`), os gestos esperados e os estados (vazio, carregando, erro, conteúdo demais, de menos). A `aisef-feature` pergunta isso na fase de fatias, e o pacote de contexto entrega ao agente (`mandatory.ui`).

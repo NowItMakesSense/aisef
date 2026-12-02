@@ -8,6 +8,7 @@
   const styleCache = new WeakMap();     // estilo de cada focavel antes do foco, para saber se o foco aparece
   const FOC = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),' +
               'textarea:not([disabled]),summary,iframe,[tabindex]:not([tabindex="-1"]),[contenteditable="true"]';
+  const ROLES = /^(button|link|tab|menuitem|menuitemcheckbox|menuitemradio|option|checkbox|radio|switch|treeitem|gridcell)$/;
   const INTERACTIVE = FOC + ',[role=button],[role=link],[role=tab],[role=menuitem],[role=checkbox],[role=switch],[onclick]';
 
   function pid(e) { let i = els.indexOf(e); if (i < 0) { els.push(e); i = els.length - 1; } return i; }
@@ -177,7 +178,10 @@
     for (const e of D.querySelectorAll('body *')) {   // so a parte visivel (depois dos conteineres que cortam)
       if (!ownText(e) || !shown(e) || pinned(e)) continue;
       const c = clipRect(e); if (c.vis < 1) continue;
-      leaves.push([e, { left: c.L, right: c.R, top: c.T, bottom: c.B, width: c.R - c.L, height: c.B - c.T }]);
+      for (const f of e.getClientRects()) {   // texto inline que quebra linha: uma caixa por linha, nao a caixa das duas
+        const L = Math.max(f.left, c.L), R = Math.min(f.right, c.R), T = Math.max(f.top, c.T), B = Math.min(f.bottom, c.B);
+        if (R - L >= 1 && B - T >= 1) leaves.push([e, { left: L, right: R, top: T, bottom: B, width: R - L, height: B - T }]);
+      }
       if (leaves.length > 800) break;
     }
     const seen = new Set();
@@ -245,7 +249,7 @@
       if (e.matches('input,select,textarea,iframe,[contenteditable="true"]')) continue;
       if ((e.getAttribute('aria-current') && e.getAttribute('aria-current') !== 'false') || e.getAttribute('aria-selected') === 'true') continue;   // ja e o atual
       if (e.tagName === 'A' && e.href && e.href === location.href) continue;   // link para onde ja esta
-      const looks = /^(A|BUTTON|SUMMARY)$/.test(e.tagName) || e.hasAttribute('role') || e.hasAttribute('onclick') || getComputedStyle(e).cursor === 'pointer';
+      const looks = /^(A|BUTTON|SUMMARY)$/.test(e.tagName) || ROLES.test(e.getAttribute('role') || '') || e.hasAttribute('onclick') || getComputedStyle(e).cursor === 'pointer';
       if (!looks) continue;   // so tabindex (conteiner focavel): nao promete clique
       let skip = '';
       if (e.closest('[data-probe-skip]')) skip = 'data-probe-skip';

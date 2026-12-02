@@ -1,6 +1,6 @@
 # Plano 0.18: frontend com skills por intenção, checagem de "cara de IA" e documentação do projeto
 
-> **Status:** em execução desde 2026-11-27 (o usuário pediu para fazer tudo). V-05 e V-06 prontas; próxima: V-07.
+> **Status:** em execução desde 2026-11-27 (o usuário pediu para fazer tudo). V-05, V-06 e V-07 prontas; próxima: V-02 (a V-01 depende de instalação aprovada pelo usuário).
 > **Origem:** pedido do usuário em 2026-11-27. Ele quer:
 > - skills certas para cada tipo de trabalho de frontend;
 > - uma skill que diga se o projeto está com cara de IA;
@@ -17,7 +17,7 @@ Legenda: `[x]` feito, `[~]` em andamento, `[ ]` a fazer, `[u]` depende do usuár
 |---|---|---|---|
 | 1 | V-05 | `ui_probe`: sonda de responsividade e usabilidade num navegador real, com capturas | `[x]` |
 | 2 | V-06 | Frontend: processo obrigatório de responsividade, conteúdo alcançável e interação | `[x]` |
-| 3 | V-07 | Agente `ui-verifier`: confere toda entrega de UI com provas, e sem ele a fatia não fecha | `[ ]` |
+| 3 | V-07 | Agente `ui-verifier`: confere toda entrega de UI com provas, e sem ele a fatia não fecha | `[x]` |
 | 4 | V-01 | Instalar e fixar as skills externas (GSAP, img2threejs, unslop) | `[u]` |
 | 5 | V-02 | Frontend: modos de design por fatia e roteamento de skills | `[ ]` |
 | 6 | V-03 | Skill `aisef-unslop`: o projeto está com cara de IA? | `[ ]` |
@@ -29,7 +29,9 @@ Legenda: `[x]` feito, `[~]` em andamento, `[ ]` a fazer, `[u]` depende do usuár
 
 **Versão:** entra em `## 0.18.0 (em andamento)` no CHANGELOG. Bump no fechamento.
 
-**PRs:** uma branch por tarefa (`feat/v0.18-<id>`), PR para `main` e merge depois do CI verde. V-05 e V-06 saíram juntas (mesmos arquivos), na branch `feat/v0.18-v05`.
+**PRs:** uma branch por tarefa (`feat/v0.18-<id>`), PR para `main` e merge depois do CI verde. V-05 e V-06 saíram juntas (mesmos arquivos), na branch `feat/v0.18-v05` (PR #60); V-07 na `feat/v0.18-v07`, empilhada.
+
+**Notas da V-07:** o `ui-verifier` ficou `tier: extended` (o teste do catálogo limita o projeto Python novo a 15 agentes, e backend puro não precisa dele); a primeira feature com fatia de UI declarada cria o rascunho, e ativar é decisão do usuário. No HireMe, ativar com `aisef_project.py agents --project . --activate --roles ui-verifier`.
 
 **Notas da V-05:** a sonda foi calibrada no painel do AISEF com os dados do HireMe (de 63 achados para 3 reais, já corrigidos). As barras curtas da linha do tempo ficam como exceção da WCAG 2.5.8; na V-04 elas entram no `ui-probe.ignore.json` do painel, com o motivo. A suíte da sonda leva cerca de 4 minutos (Chrome real).
 

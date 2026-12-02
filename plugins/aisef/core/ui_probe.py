@@ -23,6 +23,7 @@ import datetime
 import json
 import os
 import re
+import shutil
 import sys
 import time
 import urllib.parse
@@ -62,8 +63,8 @@ class Probe(Gestures):
     # ------------------------------------------------------------------ navegador
     def viewport(self, width, zoom=False):
         self.mobile = width <= 480 and not zoom
-        self.p.call("Emulation.setDeviceMetricsOverride", width=width, height=900 if width > 480 else 780,
-                    deviceScaleFactor=2 if zoom else 1, mobile=self.mobile)
+        self.metrics = dict(width=width, height=900 if width > 480 else 780, deviceScaleFactor=2 if zoom else 1, mobile=self.mobile)
+        self.p.call("Emulation.setDeviceMetricsOverride", **self.metrics)
         self.p.call("Emulation.setTouchEmulationEnabled", enabled=self.mobile, maxTouchPoints=5 if self.mobile else 1)
 
     def load(self, route):
@@ -99,14 +100,25 @@ class Probe(Gestures):
     def shot(self, name, rect=None, mark=None):
         if mark:
             self.P("mark(%s)" % json.dumps(mark))
+        # Sem captureBeyondViewport: ele some com as barras de rolagem do headless pelo resto da pagina, e a sonda passava
+        # a achar "sem barra" em toda rolagem. Recorte: rola ate o alvo. Pagina inteira: estica a altura e restaura.
         try:
             if rect:
-                w, h = max(200, min(rect["w"] + 48, 1600)), max(100, min(rect["h"] + 48, 1200))   # elemento pequeno: recorte com contexto
-                clip = dict(x=max(0, rect["x"] + rect["w"] / 2 - w / 2), y=max(0, rect["y"] + rect["h"] / 2 - h / 2), width=w, height=h, scale=1)
+                vh = self.metrics["height"]
+                w, h = max(200, min(rect["w"] + 48, self.metrics["width"])), max(100, min(rect["h"] + 48, vh - 20))
+                x, y = max(0, rect["x"] + rect["w"] / 2 - w / 2), max(0, rect["y"] + rect["h"] / 2 - h / 2)
+                self.p.js("window.scrollTo(0, %d)" % max(0, y - (vh - h) / 2))
+                clip = dict(x=x, y=y, width=w, height=h, scale=1)
+                data = self.p.call("Page.captureScreenshot", format="png", clip=clip)["data"]
             else:
-                pg = self.p.js("({w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight})")
-                clip = dict(x=0, y=0, width=pg["w"], height=min(pg["h"], 8000), scale=1)
-            data = self.p.call("Page.captureScreenshot", format="png", captureBeyondViewport=True, clip=clip)["data"]
+                full = self.p.js("Math.min(document.documentElement.scrollHeight, 8000)")
+                self.p.call("Emulation.setDeviceMetricsOverride", **dict(self.metrics, height=max(full, self.metrics["height"])))
+                time.sleep(0.15)
+                try:
+                    data = self.p.call("Page.captureScreenshot", format="png")["data"]
+                finally:
+                    self.p.call("Emulation.setDeviceMetricsOverride", **self.metrics)
+                    time.sleep(0.15)
         finally:
             if mark:
                 self.P("unmark()")
@@ -348,6 +360,7 @@ class Probe(Gestures):
 
 def probe(routes, out, widths=None, click_widths=(375, 1440), inter_widths=(375, 1440), ignore=(), zoom=True, log=None, chrome=None):
     t0 = time.time()
+    shutil.rmtree(os.path.join(out, "shots"), ignore_errors=True)   # nada de captura de outra rodada misturada nas provas
     os.makedirs(out, exist_ok=True)
     with cdp.Browser(chrome) as b:
         page = b.page()

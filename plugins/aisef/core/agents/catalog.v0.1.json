@@ -515,6 +515,35 @@
       "source": "ECC agents/code-reviewer.md"
     },
     {
+      "id": "ui-verifier",
+      "name": "Verificador de UI",
+      "kind": "evaluator",
+      "group": "quality",
+      "activation": "always",
+      "tier": "extended",
+      "level": 4,
+      "task_types": [
+        "review"
+      ],
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "resources": [
+        "repo_code"
+      ],
+      "git_operations": [
+        "status_log_diff"
+      ],
+      "responsibilities": [
+        "Verificar toda entrega de UI num navegador real, sem confiar na prova de quem fez: larguras, conteudo alcancavel, teclado, toque e gestos, com capturas e prancha de provas"
+      ],
+      "description": "Verificador de UI do AISEF: roda a sonda de novo num navegador real, testa gestos declarados e os que faltaram, e entrega prancha de provas com capturas. Toda tarefa de UI; so relata.",
+      "prompt": "prompts/ui-verifier.md"
+    },
+    {
       "id": "architecture-reviewer",
       "name": "Revisor de arquitetura",
       "kind": "evaluator",
