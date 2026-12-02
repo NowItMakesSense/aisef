@@ -10,7 +10,7 @@
     "schema_version": { "const": "0.1.0" },
     "version": { "type": "integer", "minimum": 1 },
     "status": { "enum": ["proposed", "approved", "superseded"] },
-    "kind": { "enum": ["product_app", "dashboard", "marketing_site", "mixed"], "description": "Define quais skills entram: Taste so em marketing_site/mixed; Impeccable e UI/UX Pro Max em todos." },
+    "kind": { "enum": ["product_app", "dashboard", "marketing_site", "mixed"], "description": "Tipo de produto. Desde a 0.18 as skills saem do modo de cada fatia (ui_design.modes, core/design-skills.v0.1.json): a Taste entra no modo component em qualquer kind, e o kind escolhe a trilha dela (telas de app em product_app e dashboard; landing em marketing_site e mixed)." },
     "approval": {
       "type": "object", "additionalProperties": false, "required": ["request_id"],
       "properties": { "request_id": { "type": "string" }, "approved_at": { "type": "string", "format": "date-time" } }
@@ -60,7 +60,7 @@
     "rules": { "type": "array", "items": { "type": "string" }, "description": "Regras de direcao de arte em frases curtas." },
     "sources": {
       "type": "array", "minItems": 1,
-      "items": { "enum": ["ui-ux-pro-max", "taste-skill", "impeccable", "frontend-design", "existing-codebase", "user"] },
+      "items": { "enum": ["ui-ux-pro-max", "taste-skill", "impeccable", "frontend-design", "emil-design-eng", "gsap", "img2threejs", "existing-codebase", "user"] },
       "description": "De onde vieram as decisoes."
     },
     "ignore_paths": { "type": "array", "items": { "type": "string" }, "description": "Globs que o design_check ignora (ex.: vendor/**, o proprio arquivo de tokens CSS)." }

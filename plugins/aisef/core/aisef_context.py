@@ -361,7 +361,7 @@ def build_pack(project, task_id, limit=DEFAULT_LIMIT, graph=True):
             "blueprint": ({"path": _rel(project, bp_path), "id": bp.get("blueprint_id"), "version": bp.get("contract_version"),
                            "elements": elements} if bp else None),
             "requirements": reqs, "business_rules": rules, "acceptance_criteria": criteria, "decisions": decisions,
-            "design": design, "ui": _ui_for(task, warnings), "architecture": architecture},
+            "design": design, "ui": _ui_for(task, warnings, project), "architecture": architecture},
         "referenced": {"limit": limit, "files": shown, "matched_total": len(files), "truncated": max(0, len(files) - len(shown)),
                        "patterns_without_match": unmatched, "docs": docs},
         "on_demand": {"knowledge": know, "knowledge_truncated": know_cut,
@@ -397,8 +397,9 @@ def _architecture_for(project, paths):
     return out
 
 
-def _ui_for(task, warnings):
-    """V-06: como a UI se comporta (declarado no contrato) e como provar; tarefa de UI sem declaracao ganha aviso."""
+def _ui_for(task, warnings, project=None):
+    """V-06: como a UI se comporta (declarado no contrato) e como provar; tarefa de UI sem declaracao ganha aviso.
+    V-02: com ui_design.modes, as skills do modo (nome, instalada ou nao, uso em poucas linhas), nunca o texto delas."""
     import aisef_ui
     if not aisef_ui.is_ui(task):
         return None
@@ -406,7 +407,14 @@ def _ui_for(task, warnings):
     if not task.get("ui_behavior"):
         warnings.append("tarefa de UI sem ui_behavior: antes de codar, devolva ao orquestrador as rotas, o que muda em cada "
                         "largura, o que fazer quando o conteudo nao cabe, os gestos e os estados")
-    return {"behavior": task.get("ui_behavior"),
+    skills = aisef_ui.design_skills(task, project)
+    for sk in skills or []:
+        if not sk["installed"]:
+            warnings.append("modo %s pede a skill %s, que nao esta instalada: siga o uso abaixo sem ela e avise o orquestrador "
+                            "(instalar pela aisef-tooling, decisao do usuario)" % (sk["mode"], sk["skill"]))
+        if sk["missing"]:
+            warnings.append("modo %s sem %s em ui_design: peca ao orquestrador antes de comecar" % (sk["mode"], ", ".join(sk["missing"])))
+    return {"behavior": task.get("ui_behavior"), "skills": skills,
             "probe": "python -I <CORE>/ui_probe.py run --project . --task %s --base <url da UI rodando>" % tid,
             "evidence": ".aisef/reports/ui/%s/probe/report.json (evidencia do tipo ui_probe no Execution Report)" % tid}
 

@@ -2,6 +2,24 @@
 
 ## Não lançado
 
+### Modos de design por fatia: cada trabalho de UI com a sua skill (V-02)
+- A fatia de UI declara o que é o trabalho em `ui_design.modes`, e o pacote de contexto entrega ao `frontend` (e ao `implementer`) só a skill daquele modo, com o uso em poucas linhas e a evidência que ele pede. O texto da skill não entra no pacote: o agente a carrega pela ferramenta Skill.
+
+  | Modo | Skill |
+  |---|---|
+  | `component` (botão, card, tabela, formulário) | Taste (`design-taste-frontend`) |
+  | `page` (tela inteira) | UI/UX Pro Max |
+  | `recreate` (recriar um site ou imagem, reescrever componente ou página a pedido) | `emil-design-eng`, com `ui_design.reference` |
+  | `motion` (animação) | GSAP (`gsap-core`) |
+  | `3d` (imagem em modelo 3D) | `img2threejs`, com `ui_design.reference` |
+
+- A Taste deixa de ser só para site e landing page: entra no modo `component` de qualquer projeto, na trilha de telas de app. O `kind` dos tokens escolhe a trilha.
+- `recreate` copia estrutura, ritmo e proporções, nunca logo, marca, texto ou imagem de terceiros.
+- Fonte única em `core/design-skills.v0.1.json`. O pacote diz se cada skill está instalada (pasta do projeto, `~/.claude/skills` ou plugin instalado).
+- Avisos novos no check: `DESIGN-SKILL-ABSENT` (a skill do modo não está instalada; a `aisef-tooling` sabe instalar) e `DESIGN-MODE-REF-MISSING` (`recreate` ou `3d` sem referência).
+- Sem modo declarado, a fatia segue como antes.
+- `aisef-feature` pergunta o modo na fase de fatias; `aisef-design` e `aisef-tooling` têm a tabela nova. ADR 0035. Testes em `core/test_design_modes.py` (31).
+
 ### Agente `ui-verifier`: toda UI verificada com provas por quem não a fez (V-07)
 - Papel novo, avaliador e sem ferramenta de edição. Ele não confia na prova do executor:
   - roda a sonda de novo, com saída própria (`.aisef/reports/ui/<T>/verify`);

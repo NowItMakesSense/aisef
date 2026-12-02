@@ -11,7 +11,7 @@ relatorio e acusado. Tudo vale para tarefa com `ui_behavior`: as antigas recebem
 import os
 
 from check_project import *  # noqa: F401,F403
-from aisef_ui import is_ui  # noqa: E402
+from aisef_ui import design_skills, is_ui  # noqa: E402
 import ui_probe_io  # noqa: E402
 
 OPEN = {"draft", "ready", "in_progress", "blocked"}
@@ -51,13 +51,16 @@ def probe_evidence(project, reports, tid):
 
 
 def rules_ui(_cx):
-    """Regras: UI declarada e provada pela sonda (V-06) e verificada por outro agente, com provas intactas (V-07)."""
+    """Regras: UI declarada e provada pela sonda (V-06), verificada por outro agente com provas intactas (V-07), e modo de
+    design com a skill e a referencia que ele pede (V-02)."""
     project, tasks, reports, rep = _cx.get("project"), _cx.get("tasks") or {}, _cx.get("reports") or [], _cx.get("rep")
     for tid, t in sorted(tasks.items()):
         if not is_ui(t):
             continue
         st = (t.get("state") or {}).get("status")
         where = "tarefa " + tid
+        if st in OPEN:
+            _modes(rep, where, project, t)
         if not t.get("ui_behavior"):
             if st in OPEN:
                 rep.warn("UI-BEHAVIOR-MISSING", where, "tarefa de UI sem ui_behavior: declare rotas, o que muda em cada "
@@ -78,6 +81,17 @@ def rules_ui(_cx):
         _executor_probe(rep, where, tid, t, r, path)
         if st in VERIFIED:
             _verifier(rep, where, tid, t, project, reports, path)
+
+
+def _modes(rep, where, project, t):
+    """V-02: modo que exige referencia sem ela, e modo cuja skill nao esta instalada (aviso: o agente segue sem ela)."""
+    for sk in design_skills(t, os.path.dirname(project) if project else None) or []:
+        if sk["missing"]:
+            rep.warn("DESIGN-MODE-REF-MISSING", where, "modo %s sem ui_design.reference: diga a URL ou a imagem de referencia "
+                     "(copia-se estrutura e ritmo, nunca logo, marca, texto ou imagem)" % sk["mode"])
+        if not sk["installed"]:
+            rep.warn("DESIGN-SKILL-ABSENT", where, "modo %s pede a skill %s, que nao esta instalada: instale pela aisef-tooling "
+                     "(%s), decisao do usuario" % (sk["mode"], sk["skill"], sk["source"]))
 
 
 def _executor_probe(rep, where, tid, t, r, path):

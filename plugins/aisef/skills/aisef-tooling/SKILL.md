@@ -157,7 +157,12 @@ Recomendacao padrao para projeto com UI, sempre usada dentro da autoridade de de
 |---|---|---|
 | UI/UX Pro Max | `claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` + `claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill --scope project` | Baixo: dados + script Python so da stdlib, sem rede. Tem versao "premium" paga fora do repositorio |
 | Impeccable | `claude plugin marketplace add pbakaus/impeccable` e instalar pelo `/plugin` (escopo do projeto) | Medio: hook proprio que roda fora da aprovacao, telemetria do catalogo (o `DO_NOT_TRACK=1` das regras nativas desliga) e o modo `live`, que pode abrir o Claude sem permissoes (o gateway pede aprovacao; recuse) |
-| Taste (`design-taste-frontend`) | `claude plugin marketplace add Leonxlnx/taste-skill` + `claude plugin install taste-skill@taste-skill --scope project` | Medio: pesada em tokens e Stop hook de ate 600 s; so para `marketing_site`/`mixed` |
+| Taste (`design-taste-frontend`) | `claude plugin marketplace add Leonxlnx/taste-skill` + `claude plugin install taste-skill@taste-skill --scope project` | Medio: pesada em tokens e Stop hook de ate 600 s. Modo `component` (e proposta dos tokens) |
+| Emil Kowalski (`emil-design-eng`) | skill de usuario em `~/.claude/skills/emil-design-eng` (confirme a origem e registre) | Baixo: so texto. Modo `recreate` |
+| GSAP (`gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`) | `claude plugin marketplace add greensock/gsap-skills` e instalar pelo `/plugin` | Baixo: oficial da GreenSock, so texto. Modo `motion` |
+| `img2threejs` | origem a confirmar (ha copias com versoes divergentes): leia o SKILL.md e os scripts e fixe o commit antes | Medio: codigo de terceiro sem dono claro. Modo `3d` |
+
+Os modos de design das fatias (`ui_design.modes`) dizem qual skill cada fatia usa (`CORE/design-skills.v0.1.json`). Quando o `aisef-check` avisar `DESIGN-SKILL-ABSENT`, ofereca a instalacao da linha correspondente.
 
 Confirme os comandos nas fontes antes de propor (os projetos mudam rapido) e registre no `.aisef/tooling.md`.
 

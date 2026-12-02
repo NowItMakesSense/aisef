@@ -129,6 +129,7 @@ def task_doc(t, feature_id, feature_version, env, now):
         "schema_version": "0.1.0", "task_id": t["id"], "contract_version": 1, "kind": kind,
         **({"touches": t["touches"]} if t.get("touches") else {}),
         **({"ui_behavior": t["ui_behavior"]} if t.get("ui_behavior") else {}),
+        **({"ui_design": t["ui_design"]} if t.get("ui_design") else {}),
         **({"tests": tests} if tests else {}),
         "feature_id": feature_id, "feature_contract_version": feature_version, "title": t["title"],
         "objective": t.get("objective") or t["title"],

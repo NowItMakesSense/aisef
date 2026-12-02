@@ -56,3 +56,51 @@ def ensure_verifier(project):
               "(decisao sua): python -I <CORE>/aisef_project.py agents --project . --activate --roles ui-verifier")
     return active
 
+
+
+# ---------------------------------------------------------------------------- V-02: modos de design -> skills
+MODES_FILE = os.path.join(HERE, "design-skills.v0.1.json")
+
+
+def design_modes():
+    with open(MODES_FILE, encoding="utf-8") as fh:
+        return json.load(fh)["modes"]
+
+
+def skill_installed(name, project=None):
+    """A skill esta onde o Claude Code a carrega? Pasta do projeto, do usuario ou de um plugin instalado (cache)."""
+    home = os.path.join(os.path.expanduser("~"), ".claude")
+    roots = [os.path.join(project, ".claude", "skills")] if project else []
+    roots.append(os.path.join(home, "skills"))
+    if any(os.path.isfile(os.path.join(r, name, "SKILL.md")) for r in roots):
+        return True
+    cache = os.path.join(home, "plugins")
+    if os.path.isdir(cache):
+        for dirpath, dirs, _ in os.walk(cache):
+            if os.path.basename(dirpath) == "skills" and name in dirs and os.path.isfile(os.path.join(dirpath, name, "SKILL.md")):
+                return True
+            if dirpath.count(os.sep) - cache.count(os.sep) > 7:
+                dirs[:] = []
+    return False
+
+
+def design_skills(task, project=None, installed=None):
+    """Skills dos modos declarados em ui_design.modes: so as do modo (nunca o texto da skill: o agente a carrega pela
+    ferramenta Skill), com o uso em poucas linhas, a evidencia e o que falta (skill ausente, referencia ausente).
+    Sem modo declarado devolve None: o pacote fica como antes da 0.18."""
+    ud = task.get("ui_design") or {}
+    modes = ud.get("modes") or []
+    if not modes:
+        return None
+    cat, out = design_modes(), []
+    check = installed or (lambda n: skill_installed(n, project))
+    for m in modes:
+        d = cat.get(m)
+        if not d:
+            continue
+        missing = [r for r in d.get("requires", []) if not ud.get(r)]
+        out.append({"mode": m, "skill": d["skill"], "installed": bool(check(d["skill"])), "source": d["source"],
+                    "support": d.get("support", []), "use": d["use"], "evidence": d["evidence"],
+                    "reference": ud.get("reference") if "reference" in d.get("requires", []) else None,
+                    "missing": missing})
+    return out

@@ -19,7 +19,7 @@ Legenda: `[x]` feito, `[~]` em andamento, `[ ]` a fazer, `[u]` depende do usuár
 | 2 | V-06 | Frontend: processo obrigatório de responsividade, conteúdo alcançável e interação | `[x]` |
 | 3 | V-07 | Agente `ui-verifier`: confere toda entrega de UI com provas, e sem ele a fatia não fecha | `[x]` |
 | 4 | V-01 | Instalar e fixar as skills externas (GSAP, img2threejs, unslop) | `[u]` |
-| 5 | V-02 | Frontend: modos de design por fatia e roteamento de skills | `[ ]` |
+| 5 | V-02 | Frontend: modos de design por fatia e roteamento de skills | `[x]` |
 | 6 | V-03 | Skill `aisef-unslop`: o projeto está com cara de IA? | `[ ]` |
 | 7 | N-01 | Documentação para o GitHub (evolui o `doc-updater`) | `[ ]` |
 | 8 | N-02 | Atlas do projeto: documentação HTML de todo o contexto | `[ ]` |
