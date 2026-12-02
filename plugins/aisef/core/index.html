@@ -999,16 +999,16 @@ table.bm td, table.bm th { vertical-align: middle; }
 .bm-miss .mono { color: var(--muted); }
 /* ---- Equipe: mapa da equipe e licoes ---- */
 /* V-04: Equipe de agentes, tabela comparavel por fase */
-.ts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 10px; padding: 16px 18px 4px; }
-.ts-k { border: 1px solid var(--rule); border-radius: var(--r-chip); padding: 10px 12px; background: var(--raised); min-width: 0; }
-.ts-k b { display: block; font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; } .ts-k span { font-size: 12px; color: var(--muted); }
+.states.s4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+@media (max-width: 760px) { .states.s4 { grid-template-columns: repeat(2, minmax(0,1fr)); } .states.s4 .state:last-child { grid-column: auto; } .states.s4 .state:nth-child(n+3) { border-bottom: 0; } }
 .tt-wrap { overflow-x: auto; padding: 8px 0 0; }
 table.tt th, table.tt td { padding: 8px 14px; }
 table.tt td.n, table.tt th.n { text-align: right; }
 .tt-sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 24px; color: var(--faint); font: 500 12px var(--font); border-radius: 4px; }
 .tt-sort:focus-visible, .tt-name:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
 th[aria-sort] .tt-sort { color: var(--text); font-weight: 600; }
-tr.tt-g th { background: var(--ground-2); color: var(--muted); font: 600 11px var(--font); letter-spacing: .05em; text-transform: uppercase; padding: 6px 14px; }
+tr.tt-g th { background: var(--raised); color: var(--muted); font: 600 12px var(--font); padding: 6px 14px; }
+.tt-mod { color: var(--muted); }
 tr.tt-r { cursor: pointer; } tr.tt-r.on td { background: var(--run-soft); } tr.tt-r.out .tt-name b { color: var(--you); }
 .tt-name { all: unset; cursor: pointer; display: grid; min-height: 24px; border-radius: 4px; }
 .tt-name small { font-size: 11px; color: var(--faint); } .tt-warn { color: var(--you) !important; }
@@ -2983,22 +2983,29 @@ button.chip { display: inline-flex; align-items: center; }
     });
     return rows;
   }
-  function teamStrip(rows, tot, M) {
-    var team = rows.filter(function (r) { return !r.outside; }), act = team.filter(function (r) { return r.ph !== "idle"; });
-    var rework = 0, given = 0, top = null;
+  // faixa da equipe: a mesma barra de estados do Agora (glifo, numero e rotulo), acima do painel
+  function teamStrip() {
+    var rows = teamRows(), team = rows.filter(function (r) { return !r.outside; });
+    var act = team.filter(function (r) { return r.ph !== "idle"; }), rework = 0, given = 0;
     team.forEach(function (r) { if (r.q) { rework += r.q.rework_runs || 0; given += r.q.rejections_given || 0; } });
-    rows.forEach(function (r) { if (!top || r.usd > top.usd) top = r; });
-    var ks = [[act.length + " de " + team.length, "agentes trabalharam"], [tot ? M(tot) : "—", "custo total estimado"],
-      [String(rework), "execuções repetidas na mesma fatia"], [String(given), "reprovações dadas por revisores e validador"]];
-    if (top && top.usd) ks.push([top.name, "maior custo · " + pct(top.usd, tot) + "% do total"]);
-    return el("div", { cls: "ts" }, ks.map(function (k) { return el("div", { cls: "ts-k" }, [el("b", { cls: "num", text: k[0] }), el("span", { text: k[1] })]); }));
+    var ks = [["done", act.length, "de " + team.length + " agentes trabalharam"], ["todo", team.length - act.length, "parados (motivo abaixo)"],
+      ["dep", rework, "execuções repetidas na mesma fatia"], [given ? "fail" : "done", given, "reprovações dadas por revisores e validador"]];
+    return el("section", { cls: "states s4", "aria-label": "A equipe em números" }, ks.map(function (k) {
+      return el("div", { cls: "state " + ST[k[0]].txt, role: "group", "aria-label": k[1] + " " + k[2] }, [glyph(k[0]), el("span", { cls: "val num", text: String(k[1]) }), el("span", { cls: "lbl", text: k[2] })]);
+    }));
+  }
+  function teamTop() {
+    var c = D.cost || {}, tot = c.total_usd || 0, top = null;
+    teamRows().forEach(function (r) { if (!top || r.usd > top.usd) top = r; });
+    return top && top.usd ? "maior custo: " + top.name + " (" + pct(top.usd, tot) + "% de " + money(tot, c) + "). Clique num agente para abrir a gaveta." : "Clique num agente para abrir a gaveta.";
   }
   function teamTable() {
     var c = D.cost || {}, tot = c.total_usd || 0, M = function (v) { return money(v, c); }, rows = teamRows();
     var COLS = [["name", "Agente", ""], ["n", "Fatias", "n"], ["first", "De primeira", "n"], ["rej", "Reprovações", "n tt-x"], ["usd", "Custo", "n"], ["part", "Parte", "tt-x"], ["model", "Modelo · esforço", "tt-x"]];
     function val(r, k) { return k === "name" ? String(r.name).toLowerCase() : k === "part" || k === "usd" ? r.usd : k === "model" ? String(r.p.model || "") : r[k] === null || r[k] === undefined ? -1 : r[k]; }
     var head = el("tr", {}, COLS.map(function (col) {
-      var k = col[0] === "part" ? "usd" : col[0], on = teamSort.k === k;
+      if (col[0] === "part") return el("th", { cls: col[2], scope: "col", text: col[1] });
+      var k = col[0], on = teamSort.k === k;
       var b = el("button", { type: "button", cls: "tt-sort", "data-k": k, text: col[1] + (on ? (teamSort.dir < 0 ? " ▾" : " ▴") : "") });
       b.addEventListener("click", function () {
         teamSort = { k: k, dir: teamSort.k === k ? -teamSort.dir : (k === "name" || k === "model" ? 1 : -1) };
@@ -3006,7 +3013,7 @@ button.chip { display: inline-flex; align-items: center; }
         var again = document.querySelector('#view th:not(.tt-x) .tt-sort[data-k="' + k + '"]') || document.querySelector('#view .tt-sort[data-k="' + k + '"]');
         if (again) again.focus();
       });
-      return el("th", { cls: col[2], scope: "col", "aria-sort": on && col[0] !== "part" ? (teamSort.dir < 0 ? "descending" : "ascending") : null }, [b]);
+      return el("th", { cls: col[2], scope: "col", "aria-sort": on ? (teamSort.dir < 0 ? "descending" : "ascending") : null }, [b]);
     }));
     var body = el("tbody");
     TEAM_PH.forEach(function (ph) {
@@ -3023,7 +3030,7 @@ button.chip { display: inline-flex; align-items: center; }
           el("td", { cls: "n num", text: String(r.n) }), el("td", { cls: "n num", text: first }),
           el("td", { cls: "n tt-x num" + (r.rej ? " tt-bad" : ""), text: rej }), el("td", { cls: "n num", text: r.usd ? M(r.usd) : "—" }),
           el("td", { cls: "tt-x" }, [el("span", { cls: "tm-bar", title: pct(r.usd, tot) + "% do custo" }, [el("i", { style: "width:" + Math.max(r.usd ? 2 : 0, pct(r.usd, tot)) + "%" })])]),
-          el("td", { cls: "tt-x mono", text: r.p.model ? r.p.model + (r.p.effort ? " · " + r.p.effort : "") : "—" })]));
+          el("td", { cls: "tt-x tt-mod", text: r.p.model ? r.p.model + (r.p.effort ? " · " + r.p.effort : "") : "—" })]));
       });
     });
     var idle = rows.filter(function (r) { return r.ph === "idle"; }), why = {};
@@ -3033,7 +3040,7 @@ button.chip { display: inline-flex; align-items: center; }
         return el("button", { type: "button", cls: "chip", "data-team": r.id, text: r.name });
       }))]);
     }))) : null;
-    return el("div", {}, [teamStrip(rows, tot, M), el("div", { cls: "tt-wrap" }, [el("table", { cls: "tt" }, [el("thead", {}, [head]), body])]), idleBox]);
+    return el("div", {}, [el("div", { cls: "tt-wrap" }, [el("table", { cls: "tt" }, [el("thead", {}, [head]), body])]), idleBox]);
   }
   function openTeam(id, focus) {
     var r = teamRows().filter(function (x) { return x.id === id; })[0], drawer = document.getElementById("drawer");
@@ -3163,7 +3170,8 @@ button.chip { display: inline-flex; align-items: center; }
     },
     agentes: function () {
       return [titleRow("Equipe de agentes", "Quem constrói, revisa e valida, quanto custa cada papel e o que o projeto já aprendeu."),
-        panel("p-team", "A equipe lado a lado", "se cada agente trabalhou bem, com que trabalha e quanto custou; clique num agente para abrir a gaveta", teamTable()),
+        teamStrip(),
+        panel("p-team", "A equipe lado a lado", teamTop(), teamTable()),
         panel("p-lessons", "Lições aprendidas", "quantas vezes cada lição foi usada e se resolveu quando foi", lessonCards())];
     }
   };

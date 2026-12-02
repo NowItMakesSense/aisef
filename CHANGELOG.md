@@ -4,7 +4,7 @@
 
 ### Painel: "Equipe de agentes" refeita (V-04)
 - A tela responde se cada agente trabalhou bem, e não só quanto trabalhou:
-  - faixa de números: quantos agentes trabalharam, custo total, execuções repetidas na mesma fatia, reprovações dadas e o agente de maior custo;
+  - faixa de números no mesmo formato da tela Agora: quantos agentes trabalharam, quantos estão parados, execuções repetidas na mesma fatia e reprovações dadas; o agente de maior custo aparece no subtítulo da tabela;
   - **tabela comparável**, agrupada por fase (constroem, revisam, validam, fora da equipe), ordenável por qualquer coluna pelo mouse ou pelo teclado: fatias, aprovadas de primeira, reprovações, custo, parte do total, modelo e esforço. No celular fica com as três métricas principais;
   - **gaveta por agente**: responsabilidade, modelo, ferramentas, ativação, reprovações recebidas e dadas, retrabalho, custo, skills que carregou, fatias que executou e lições que citam o papel. O foco volta ao agente ao fechar;
   - **parados com o motivo**: contrato não ativado, stack que o projeto não usa, ativo sem tarefa.

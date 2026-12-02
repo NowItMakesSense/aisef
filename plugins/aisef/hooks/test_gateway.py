@@ -496,7 +496,7 @@ os.utime(graph, (time.time() + 3600, time.time() + 3600))  # grafo mais novo que
 r = run("doctor.py", {})
 total += 1
 ok = r.returncode == 0 and not r.stdout.strip()
-print(("OK    " if ok else "FALHA ") + "doctor: ambiente completo nao gera nenhuma saida (zero tokens)")
+print(("OK    " if ok else "FALHA ") + "doctor: ambiente completo nao gera nenhuma saida (zero tokens)" + ("" if ok else "  -> saida: %r" % r.stdout.strip()[:240]))
 if not ok:
     print("      ", r.stdout[:300])
 fails += not ok
@@ -518,7 +518,7 @@ aisef_project.write_json(cfg_path, cfg)
 r = run("doctor.py", {})
 total += 1
 ok = r.returncode == 0 and not r.stdout.strip()
-print(("OK    " if ok else "FALHA ") + "doctor: Graphify desligado pelo usuario nao gera aviso")
+print(("OK    " if ok else "FALHA ") + "doctor: Graphify desligado pelo usuario nao gera aviso" + ("" if ok else "  -> saida: %r" % r.stdout.strip()[:240]))
 fails += not ok
 open(cfg_path, "w", encoding="utf-8").write(cfg_txt)
 os.utime(adr, (time.time() - 7200, time.time() - 7200))
