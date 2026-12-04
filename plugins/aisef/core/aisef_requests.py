@@ -93,7 +93,7 @@ def reinforced_mismatch(req, auth):
     return None
 
 
-def decide(project, request_id, choice, option=None, note=None, ack=(), authorization_draft=None):
+def decide(project, request_id, choice, option=None, note=None, ack=(), authorization_draft=None, rating=None, aspects=()):
     """Registra a decisao do USUARIO sobre um pedido pendente do Approval Center.
 
     Uma unica chamada grava a decisao, a autorizacao gerada (escopo ou reforcada) e o evento de
@@ -103,6 +103,8 @@ def decide(project, request_id, choice, option=None, note=None, ack=(), authoriz
     req_path = os.path.join(root, "approvals", request_id + ".json")
     with open(req_path, encoding="utf-8") as fh:
         req = json.load(fh)
+    if req.get("request_type") == "ui_preview" and choice == "request_changes" and not (note or "").strip():
+        raise SystemExit("nada foi gravado; pedir mudanca na previa exige o comentario (--note): e ele que volta ao executor")
     if req.get("status") != "pending":
         raise SystemExit("%s nao esta pendente (status %s): decisao nao muda, crie um novo pedido" % (request_id, req.get("status")))
     when = now_iso()
@@ -114,6 +116,13 @@ def decide(project, request_id, choice, option=None, note=None, ack=(), authoriz
         req["decision"]["note"] = note
     if ack:
         req["decision"]["acknowledged"] = list(ack)
+    if rating is not None or aspects:   # R-11 (0.20): o gosto do usuario na previa de UI
+        if req.get("request_type") != "ui_preview":
+            raise SystemExit("nada foi gravado; --rating e --aspects so valem para a previa de UI (ui_preview)")
+        if rating is not None:
+            req["decision"]["rating"] = int(rating)
+        if aspects:
+            req["decision"]["aspects"] = list(aspects)
 
     auth, auth_path = None, None
     if authorization_draft and req["status"] == "approved":
@@ -168,6 +177,12 @@ def decide(project, request_id, choice, option=None, note=None, ack=(), authoriz
     write_json(req_path, req)
     if req.get("request_type") == "plan_approval" and req["status"] == "approved" and req.get("feature_id"):
         reflect_plan_approval(project, req["feature_id"], when)
+    if req.get("request_type") == "ui_preview":
+        import ui_preview  # P-05: pedido de mudanca na previa vira retrabalho rastreado
+        ui_preview.on_decision(project, req)
+    if req.get("request_type") == "ui_sketch":
+        import ui_moodboard  # R-06: a variante escolhida chega ao executor
+        ui_moodboard.on_decision(project, req)
     if req.get("request_type") == "feature_acceptance" and req["status"] == "approved":
         import aisef_auth_life  # A-01: aceite encerra as autorizacoes de escopo da feature
         aisef_auth_life.close_finished(project)

@@ -2155,6 +2155,7 @@ button.chip { display: inline-flex; align-items: center; }
     b.appendChild(kv);
     // V-07: prancha de provas do ui-verifier (capturas por largura, achados e gestos), quando a fatia de UI tem uma
     var row = (D.tasks || []).filter(function (x) { return x.task_id === t.task_id; })[0];
+    if (row && row.ui_preview) b.appendChild(el("p", {}, [el("a", { cls: "btn", href: row.ui_preview.href, target: "_blank", rel: "noopener" }, [icon("i-link"), row.ui_preview.status === "pending" ? "Prévia para aprovar (esperando você)" : row.ui_preview.status === "approved" ? "Prévia aprovada" : "Prévia da UI"])]));
     if (row && row.ui_board) b.appendChild(el("p", {}, [el("a", { cls: "btn", href: row.ui_board, target: "_blank", rel: "noopener" }, [icon("i-link"), "Prancha de provas da UI"])]));
     var pend = (D.approvals.pending || []).filter(function (a) { return a.request_id === t.approval; })[0];
     if (pend) b.appendChild(decisionBlock(pend));

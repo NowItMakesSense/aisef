@@ -47,6 +47,28 @@ próximo projeto. Até lá, eles ficam como **CI**.
 | A-01 | Autorização de escopo encerrada no aceite da feature (`closed`) e no vencimento (`expired`), com evento no log; aviso `AUTH-NOT-CLOSED` | 0.17.2 | CI e HireMe | ligado | Só autorizações de escopo; confiança MCP já vencia pelo gateway |
 | A-02 | Check sem aviso que não pede ação: sobreposição só entre tarefas abertas, `storage` na entidade do blueprint | 0.17.2 | CI e HireMe | ligado | Sem ressalvas conhecidas |
 | E-01b | Teste rodado depois de heredoc grande fica no log (`test_runs`) e conta como evidência de TDD | 0.17.3 | CI | ligado | Só para eventos gravados a partir da 0.17.3 |
+| R-01 | Catálogo de fontes de referência visual (grátis, a verificar, pagas opcionais, vetadas) | 0.20.0 | CI | ligado | Só catálogo: instalar é decisão do usuário |
+| R-02 | Fontes grátis verificadas na prática (Playwright MCP e shadcn fixados; Lazyweb opcional com conta) | 0.20.0 | manual (registrado em `design-sources`) | ligado | Só catálogo |
+| R-03 | Captura de referência visual por URL ou print, com hash (`ui_reference.py`) | 0.20.0 | CI | ligado (CLI) | Site remoto só com `--allow-remote` |
+| R-04 | Entrevista visual na aisef-design antes de propor tokens | 0.20.0 | revisão da skill | ligado | — |
+| R-05 | Ramo "interface" no Grill e `DESIGN-PAGE-REF-MISSING` | 0.20.0 | CI | ligado | Aviso só |
+| R-06 | Prancha e esboço escolhido antes do código (`ui_moodboard.py`, pedido `ui_sketch`, `UI-SKETCH-MISSING`) | 0.20.0 | CI | ligado | `ui_design.sketch: "skip"` com motivo |
+| R-07 | Tokens 0.2: direção, temas, layout, ícones, fontes e stack; `DESIGN-TOKENS-V1` | 0.20.0 | CI | ligado | Tokens 0.1 continuam válidos |
+| R-08 | `design_check` com Tailwind, hsl/oklch, escala, sombra, `var()`, fontes e contraste; `UI-CONTRAST` na sonda | 0.20.0 | CI (páginas de exemplo) | ligado | Regras novas só com tokens 0.2 |
+| R-09 | Taste em tela de app só no esboço | 0.20.0 | CI | ligado | — |
+| R-10 | `design-critic` com veredito antes da prévia; `UI-CRITIQUE-MISSING` | 0.20.0 | CI | ligado | Vale para fatia com `ui_behavior` |
+| R-11 | Prévia com referência, esboço, parecer do crítico e perguntas de gosto (`--rating`, `--aspects`) | 0.20.0 | CI | ligado | — |
+| R-12 | `design_review_due`: o gosto acumulado propõe revisar os tokens | 0.20.0 | CI | ligado | Só sugestão no `guide` |
+| R-13 | UI fora do caminho rápido; `UI-BEHAVIOR-MISSING` e `DESIGN-MISSING` como erro em tarefa 0.20 | 0.20.0 | CI | ligado | Tarefas antigas: só aviso |
+| R-14 | Prancha da feature, base aprovada por rota e `DESIGN-COMPONENT-DUPLICATE` | 0.20.0 | CI | ligado | Aviso só |
+| R-15 | Slop visual da tela renderizada; checagem no aceite ligada com tokens | 0.20.0 | CI (páginas de exemplo) | ligado | `slop_check: "off"` desliga |
+| P-07 | Piloto no HireMe: prévia filtrada pelo escopo da tarefa e pedido refeito substitui o pendente | 0.19.0 | CI | ligado | — |
+| P-01 | Sonda de UI segue quando um clique navega para outra página (conta como ação, registra o destino) | 0.19.0 | CI (página de exemplo) | ligado | Não muda regra: só deixa de parar a execução |
+| P-02 | Receita de UI por modo em fases, com precedência entre skills; `ui_recipe` no relatório e aviso `UI-RECIPE-SKIPPED` | 0.19.0 | CI | ligado | Aviso só; relatório sem `ui_recipe` e sem modo não é cobrado |
+| P-03 | Captura do "antes" da fatia de UI (`ui_probe.py snapshot`) | 0.19.0 | CI | ligado (CLI) | Sem o antes, a prévia mostra "antes não capturado" |
+| P-04 | Prévia obrigatória da fatia de UI aprovada pelo usuário (`ui_preview`, `UI-PREVIEW-MISSING`, `UI-PREVIEW-UNAPPROVED`, parada no `next`) | 0.19.0 | CI | ligado | Vale para fatia com `ui_behavior`; concluída sem prévia não é cobrada |
+| P-05 | Pedido de mudança na prévia vira retrabalho: tentativa nova e comentário no pacote | 0.19.0 | CI | ligado | — |
+| P-06 | Sugestão de modo de design na fase de fatias, sempre confirmada | 0.19.0 | CI | ligado | Só sugestão: o modo é decisão do usuário |
 | V-05 | Sonda de UI num Chrome real: reflow, conteúdo inalcançável, foco coberto, alvos, teclado, gestos declarados, com capturas e hash | 0.18.0 | CI (páginas de exemplo) | ligado (CLI) | Precisa de Chrome ou Edge; endereço remoto só com `--allow-remote` |
 | V-06 | Frontend e implementer declaram `ui_behavior` antes de codar e entregam com a sonda de UI limpa (`UI-PROBE-MISSING`, `UI-PROBE-DIRTY`) | 0.18.0 | CI | ligado | Vale para tarefa com `ui_behavior`; as antigas recebem só o aviso `UI-BEHAVIOR-MISSING` quando abertas |
 | V-04 | Painel, Equipe de agentes refeita: faixa de números, tabela comparável por fase e ordenável, gaveta por agente (perfil, skills usadas, fatias, lições) e parados com o motivo; uso da ferramenta Skill registrado pelo hook | 0.18.0 | CI | ligado | dados novos opcionais no panel-data |

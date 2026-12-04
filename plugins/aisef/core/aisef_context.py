@@ -414,9 +414,24 @@ def _ui_for(task, warnings, project=None):
                             "(instalar pela aisef-tooling, decisao do usuario)" % (sk["mode"], sk["skill"]))
         if sk["missing"]:
             warnings.append("modo %s sem %s em ui_design: peca ao orquestrador antes de comecar" % (sk["mode"], ", ".join(sk["missing"])))
-    return {"behavior": task.get("ui_behavior"), "skills": skills,
+    import ui_preview
+    recipe = aisef_ui.recipe_for(task, project)
+    fb = ui_preview.feedback(project, tid) if project else []
+    if fb:
+        warnings.append("o usuario pediu mudanca na previa (tentativa %s): %s" % (fb[-1].get("attempt"), fb[-1].get("note")))
+    return {"behavior": task.get("ui_behavior"), "skills": skills, "recipe": recipe, "precedence": aisef_ui.precedence(),
+            "feedback": fb, "sketch": _sketch_for(project, tid),
+            "preview": "python -I <CORE>/ui_preview.py build --project . --task %s (no fim da fase provar)" % tid,
             "probe": "python -I <CORE>/ui_probe.py run --project . --task %s --base <url da UI rodando>" % tid,
             "evidence": ".aisef/reports/ui/%s/probe/report.json (evidencia do tipo ui_probe no Execution Report)" % tid}
+
+
+def _sketch_for(project, tid):
+    """R-06: a variante de esboco que o usuario escolheu (e o comentario dele), ou None."""
+    if not project:
+        return None
+    import ui_moodboard
+    return ui_moodboard.decision(project, tid)
 
 
 def _design_for(project, task):
@@ -431,9 +446,12 @@ def _design_for(project, task):
     typo = tok.get("typography", {})
     return {"path": _rel(project, path), "doc": _rel(project, md) if os.path.isfile(md) else None,
             "status": tok.get("status"), "kind": tok.get("kind"), "families": typo.get("families", {}),
-            "scale": sorted(typo.get("scale", {})), "colors": sorted(tok.get("colors", {})),
-            "spacing": sorted(tok.get("spacing", {})), "motion": tok.get("motion", {}),
-            "components": tok.get("components", []), "rules": tok.get("rules", []),
+            # R-07 (0.20): valores, nao so os nomes: o agente nao precisa abrir o arquivo para saber a escala
+            "scale": typo.get("scale", {}), "colors": tok.get("colors", {}), "spacing": tok.get("spacing", {}),
+            "radius": tok.get("radius", {}), "shadows": tok.get("shadows", {}), "breakpoints": tok.get("breakpoints", {}),
+            "motion": tok.get("motion", {}), "components": tok.get("components", []), "rules": tok.get("rules", []),
+            "schema_version": tok.get("schema_version"),
+            **{k: tok[k] for k in ("direction", "themes", "layout", "icons", "fonts", "stack", "empty_states") if k in tok},
             "check": "python -I <CORE>/design_check.py scan --project . --task %s" % task.get("task_id")}
 
 

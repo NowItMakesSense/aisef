@@ -155,6 +155,27 @@ def unslop_scan(paths, project=None):
     return found, True
 
 
+def rendered(project):
+    """Sinais de cara de template das telas renderizadas (campo visual dos relatorios da sonda), um por rota."""
+    out, seen = [], set()
+    for p in sorted(glob.glob(os.path.join(project, ".aisef", "reports", "ui", "*", "*", "report.json"))):
+        try:
+            with open(p, encoding="utf-8") as fh:
+                rep = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        tid = os.path.basename(os.path.dirname(os.path.dirname(p)))
+        for route, sigs in (rep.get("visual") or {}).items():
+            for s in sigs:
+                key = (route, s["pattern"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append({"file": "tela %s (%s)" % (route, tid), "line": 1, "pattern": s["pattern"], "weight": s.get("weight", 1),
+                            "message": s["message"], "fix": s.get("fix", ""), "excerpt": "tela renderizada (sonda)"})
+    return out
+
+
 def score(found, lines):
     """10 = nada achado. Desconta pelo peso dos achados por 100 linhas. O mesmo padrao no mesmo arquivo conta no maximo
     3 vezes: uma lista inteira no mesmo estilo e um habito, nao vinte defeitos."""
@@ -195,6 +216,11 @@ def run(project, fronts=FRONTS, paths=None, now=None, save=True):
             extra["unslop"] = "usado" if installed else "nao instalado: so os padroes do AISEF"
         res[f] = dict(score=score(found, lines), files=files, lines=lines, findings=found[:400],
                       by_pattern=_count(found), measured=bool(files), **extra)
+        if f == "ui":   # R-15 (0.20): a tela renderizada, pelos sinais que a sonda coletou
+            rf = rendered(project)
+            found = found + rf
+            res[f] = dict(res[f], score=score(found, max(lines, 100 * len(rf))) if (files or rf) else None, findings=found[:400],
+                          by_pattern=_count(found), measured=bool(files or rf), rendered=len(rf))
         if f == "code":
             res[f]["deeper"] = "para comentario e simplificacao de verdade, delegue aos agentes comment-analyzer e code-simplifier (so leitura)"
     out_dir = os.path.join(project, ".aisef", "reports", "slop")

@@ -3,7 +3,10 @@
 
     python -I design_check.py validate --project .                     tokens.json valido no schema
     python -I design_check.py scan     --project . [--task T-010 | --paths "web/**" ...] [--json]
-                                       cores (hex/rgb) e familias de fonte fora dos tokens = violacao
+                                       cores (hex/rgb) e familias de fonte fora dos tokens = violacao; com tokens
+                                       0.2 tambem hsl/oklch, nomes CSS, Tailwind, escala, sombra e var() (R-08)
+    python -I design_check.py contrast --project .                     pares de papeis de cada tema abaixo do WCAG
+    python -I design_check.py fonts    --project .                     a fonte dos tokens carrega de fato?
     python -I design_check.py shots    --url http://localhost:3000/rota --out .aisef/reports/shots/T-010
                                        [--widths 375,768,1440]   capturas em Chrome headless (evidencia visual)
 
@@ -20,6 +23,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 SCHEMA = os.path.join(HERE, "design-tokens.schema.v0.1.json")
 UI_EXT = (".css", ".scss", ".sass", ".less", ".html", ".htm", ".jsx", ".tsx", ".vue", ".svelte", ".astro")
 HEX_RE = re.compile(r"(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b")
@@ -48,7 +52,12 @@ def norm_hex(h):
 
 
 def allowed_colors(tokens):
-    return {norm_hex(v) for v in tokens.get("colors", {}).values()}
+    cols = {norm_hex(v) for v in tokens.get("colors", {}).values()}
+    return cols | {norm_hex(v) for th in (tokens.get("themes") or {}).values() for v in th.values()}
+
+
+def is_v2(tokens):
+    return tokens.get("schema_version") == "0.2.0"
 
 
 def allowed_fonts(tokens):
@@ -77,8 +86,13 @@ def ui_files(project, patterns, ignore):
 def scan(project, patterns=None, tokens=None):
     tokens = tokens or load_tokens(project)
     colors, fonts = allowed_colors(tokens), allowed_fonts(tokens)
+    generic = GENERIC_FONTS
+    if is_v2(tokens):
+        import design_rules
+        generic = design_rules.generic_fonts(tokens)
     found = []
-    for rel in ui_files(project, patterns or [], tokens.get("ignore_paths", [])):
+    files = ui_files(project, patterns or [], tokens.get("ignore_paths", []))
+    for rel in files:
         try:
             with open(os.path.join(project, rel), encoding="utf-8", errors="replace") as fh:
                 lines = fh.read().splitlines()
@@ -95,9 +109,15 @@ def scan(project, patterns=None, tokens=None):
             for m in FONT_RE.finditer(line):
                 for fam in (m.group(1) or m.group(2) or "").split(","):
                     name = fam.strip().strip("\"'`").lower()
-                    if name and not name.startswith("var(") and name not in fonts and name not in GENERIC_FONTS:
+                    if name and not name.startswith("var(") and name not in fonts and name not in generic:
                         found.append({"file": rel, "line": n, "kind": "font", "value": fam.strip()})
+    if is_v2(tokens):   # R-08: o que escapava (Tailwind, hsl/oklch, nomes, escala, sombra, var() sem definicao)
+        found += design_rules.scan_v2(project, files, tokens, colors, norm_hex)
     return found
+
+
+LABELS = {"color": "cor", "font": "fonte", "font_size": "tamanho de fonte", "spacing": "espacamento", "radius": "raio",
+          "shadow": "sombra", "var": "variavel"}
 
 
 def task_patterns(project, task_id):
@@ -145,7 +165,7 @@ def shots(url, out, widths):
 
 def main(argv=None):
     ap_ = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap_.add_argument("command", choices=["validate", "scan", "shots"])
+    ap_.add_argument("command", choices=["validate", "scan", "shots", "contrast", "fonts"])
     ap_.add_argument("--project", default=".")
     ap_.add_argument("--task")
     ap_.add_argument("--paths", nargs="*", default=[])
@@ -165,13 +185,25 @@ def main(argv=None):
         made = shots(a.url, a.out, [int(x) for x in a.widths.split(",") if x.strip()])
         print("\n".join(made) if made else "nenhuma captura gerada")
         return 0 if made else 1
+    if a.command in ("contrast", "fonts"):
+        import design_rules
+        tok = load_tokens(project)
+        if a.command == "contrast":
+            bad = design_rules.theme_contrast(tok)
+            for b in bad:
+                print("tema %s: %s sobre %s = %.2f:1 (minimo %.1f:1)" % (b["theme"], b["fg"], b["bg"], b["ratio"], b["min"]))
+            print("contraste dos temas ok" if not bad else "%d par(es) abaixo do minimo" % len(bad))
+        else:
+            bad = design_rules.font_loading(project, ui_files(project, [], tok.get("ignore_paths", [])), tok)
+            print("\n".join(b["value"] for b in bad) or "fontes dos tokens carregam (arquivo e @font-face presentes)")
+        return 1 if bad else 0
     patterns = list(a.paths) + (task_patterns(project, a.task) if a.task else [])
     found = scan(project, patterns)
     if a.json:
         print(json.dumps({"violations": found, "count": len(found)}, ensure_ascii=False, indent=2))
     else:
         for v in found:
-            print("%s:%d %s fora dos tokens: %s" % (v["file"], v["line"], "cor" if v["kind"] == "color" else "fonte", v["value"]))
+            print("%s:%d %s fora dos tokens: %s" % (v["file"], v["line"], LABELS.get(v["kind"], v["kind"]), v["value"]))
         print("%d violacao(oes) de design" % len(found))
     return 1 if found else 0
 

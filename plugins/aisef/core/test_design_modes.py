@@ -156,11 +156,11 @@ try:
     for role in ("frontend", "implementer"):
         with open(os.path.join(ROOT, "plugins", "aisef", "agents", role + ".md"), encoding="utf-8") as fh:
             txt = fh.read()
-        check("prompt do %s usa as skills do pacote (mandatory.ui.skills)" % role, "mandatory.ui.skills" in txt)
+        check("prompt do %s usa a receita do pacote (mandatory.ui.recipe, 0.19)" % role, "mandatory.ui.recipe" in txt)
     with open(os.path.join(ROOT, "plugins", "aisef", "agents", "frontend.md"), encoding="utf-8") as fh:
         txt = fh.read()
     check("frontend: modo component usa o Impeccable e a Taste fica so em site ou landing page",
-          "`component` -> Impeccable" in txt and "Taste so em site ou landing page" in txt and "`component` -> Taste" not in txt)
+          "Impeccable" in txt and "Taste so em site ou landing page" in txt and "`component` -> Taste" not in txt)
     cat_c = aisef_ui.design_modes()["component"]
     check("catalogo: component sem Taste como skill nem apoio", cat_c["skill"] == "impeccable" and "design-taste-frontend" not in cat_c["support"])
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gen_agents.py"), "--check"], capture_output=True, text=True)

@@ -29,7 +29,7 @@
     { "id": "approve_plan", "gate": "plan_approval", "steps": [
       "aisef-approve: apresentar o plano pendente (requisitos, fatias, seams, riscos) e registrar a decisao do usuario"] },
     { "id": "execute", "steps": [
-      "modo continuo: dispatch da onda (implementer com tdd, vermelho antes do verde) -> validador independente -> complete"] },
+      "modo continuo: dispatch da onda (implementer com tdd, vermelho antes do verde) -> fatia de UI: esboco escolhido (ui_sketch), critico de design, previa aprovada pelo usuario (ui_preview) -> validador independente -> complete"] },
     { "id": "review", "steps": [
       "code-review da feature inteira (skill code-review: padroes + aderencia a spec), correcoes como novas tentativas",
       "relatorio final planejado x executado e pedido feature_acceptance (aisef_project.py request)"] },
@@ -47,7 +47,9 @@
     "git_operation":         { "decided_by": "user", "what": "operacao Git fora do que e livre" },
     "architecture_decision": { "decided_by": "user", "what": "decisao arquitetural ou ADR" },
     "scope_change_decision": { "decided_by": "user", "what": "mudanca de escopo descoberta na execucao" },
-    "feature_acceptance":    { "decided_by": "user", "what": "aceite da feature entregue" }
+    "feature_acceptance":    { "decided_by": "user", "what": "aceite da feature entregue" },
+    "ui_preview":            { "decided_by": "user", "what": "previa da fatia de UI (antes x depois, pior caso, diff), antes da validacao" },
+    "ui_sketch":             { "decided_by": "user", "what": "esboco da tela escolhido entre variantes, antes do codigo" }
   },
   "profiles": {
     "$note": "L-04: sobreposicoes do fluxo. quick: caminho rapido existe; lean: 'use' (triagem decide), 'suggest' (o calculado lean vira full com nota); tdd_all_executors e blueprint_high_risk viram erros do check (PROFILE-TDD, PROFILE-BLUEPRINT).",

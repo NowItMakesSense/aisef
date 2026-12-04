@@ -31,6 +31,15 @@ Entreviste o usuário **uma pergunta por vez**, até fechar cada ramo da ideia: 
 - Sem o plugin, siga o mesmo método: pergunta direta, uma de cada vez, com a sua recomendação.
 - Pule o Grill só se a conversa já fechou todos os ramos. Nesse caso, diga isso ao usuário.
 
+### Ramo "interface" (0.20, obrigatório em toda feature com UI, inclusive no caminho lean)
+Funcionar não basta: a tela tem de ser a que o usuário imagina. Antes da Spec, feche com ele, para cada tela nova ou redesenhada:
+1. **A ação principal** da tela e **o que aparece primeiro** (o que ele precisa ver sem rolar).
+2. **A referência:** uma URL ou print desta tela ("quero a lista como a do app X"), ou "a do projeto" (as referências de `tokens.direction`). Capture com `python -I CORE/ui_reference.py add --project . --task <T> ...` quando a fatia existir; antes disso, anote em `ui_design.reference`.
+3. **Os estados com conteúdo real:** como fica vazio, com erro, carregando e com conteúdo demais (texto de exemplo verdadeiro, não "lorem").
+4. **A voz:** dois textos reais da tela (um título e uma confirmação ou um aviso), no tom de `tokens.direction.voice`.
+5. **Se é tela nova ou redesenho:** nesses casos a fatia `page` passa por **esboço aprovado antes do código** (fase `sketch`: de 2 a 3 variantes estáticas, o usuário escolhe uma). **Não dispense o esboço num redesenho, nem quando o usuário pedir para "seguir até o fim":** a escolha cabe numa pergunta (AskUserQuestion com uma prévia de cada variante), e pular custa uma rodada inteira de retrabalho (piloto no HireMe, 2026-12-03).
+Sem tokens 0.2 com `direction`, pare e rode a entrevista visual da **aisef-design** antes de seguir (o check avisa `DESIGN-TOKENS-V1`).
+
 ## Fase 2: Spec
 Escreva a seção `spec` do brief:
 - `solution`: a solução, em uma ou duas frases;
@@ -62,7 +71,7 @@ Regras:
   - `states`: vazio, carregando, erro, conteúdo demais, de menos.
 
   O gerador acrescenta o critério da sonda de UI (`AC-<T>-UIPROBE`), e o executor só entrega com ela limpa. Sem a declaração, o `aisef-check` avisa `UI-BEHAVIOR-MISSING`.
-- **E o modo de design de cada fatia de UI** (`ui_design`, V-02): pergunte o que é o trabalho. `component` (botão, card, tabela) usa o Impeccable; `page` (tela inteira) usa a UI/UX Pro Max; `recreate` (recriar um site ou imagem, ou reescrever componente ou página a pedido) usa a `emil-design-eng` e exige `reference` com a URL ou a imagem; `motion` usa a GSAP; `3d` (imagem em modelo 3D) usa a `img2threejs` e exige `reference`. Pode haver mais de um: `{"modes": ["page", "motion"]}`. Sem modo, a fatia segue como antes. Em `recreate`, avise o usuário: copia-se a estrutura, nunca logo, marca, texto ou imagem de terceiros.
+- **E o modo de design de cada fatia de UI** (`ui_design`, V-02): pergunte o que é o trabalho. `component` (botão, card, tabela) usa o Impeccable; `page` (tela inteira) usa a UI/UX Pro Max; `recreate` (recriar um site ou imagem, ou reescrever componente ou página a pedido) usa a `emil-design-eng` e exige `reference` com a URL ou a imagem; `motion` usa a GSAP; `3d` (imagem em modelo 3D) usa a `img2threejs` e exige `reference`. Pode haver mais de um: `{"modes": ["page", "motion"]}`. **Sugira o modo e peça confirmação** (P-06), pelas pistas de `aisef_ui.suggest_modes` (tela/página/painel -> `page`; botão/tabela/formulário -> `component`; recriar ou referência -> `recreate`; animação/ao rolar -> `motion`; 3D -> `3d`), mostre o motivo e deixe o usuário confirmar ou trocar. Fatia de segurança, auth ou migração com cara de tela vira pergunta direta, nunca modo decidido. Sem modo, a fatia segue como antes. Em `recreate`, avise o usuário: copia-se a estrutura, nunca logo, marca, texto ou imagem de terceiros.
 - O `role` padrão de uma fatia é `implementer`. Use outro papel só quando a fatia for de um único domínio: `devops` para pipeline, `database` para migração pura.
 
 Mostre a lista ao usuário (título, camadas, blocking edges, seams) e ajuste a granularidade com ele antes de gerar. Veja o formato com `python -I CORE/aisef_new.py example feature`, escreva o brief num arquivo temporário fora de `.aisef/` e rode:

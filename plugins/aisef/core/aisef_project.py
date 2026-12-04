@@ -89,6 +89,8 @@ def main(argv):
     ap.add_argument("--choice", choices=sorted(CHOICE_STATUS))
     ap.add_argument("--option")
     ap.add_argument("--note")
+    ap.add_argument("--rating", type=int, choices=range(1, 6), help="previa de UI: nota de beleza de 1 a 5 (R-11)")
+    ap.add_argument("--aspects", default="", help="previa de UI: aspectos separados por virgula (ex.: cor apagada,muito denso)")
     ap.add_argument("--ack", default="", help="impact_read,rollback_read,diff_reviewed")
     ap.add_argument("--authorization", help="rascunho JSON da autorizacao gerada (escopo ou reforcada)")
     ap.add_argument("--activate", action="store_true", help="agents: ativa os Agent Contracts em draft (decisao do usuario)")
@@ -252,8 +254,17 @@ def main(argv):
     if a.command == "decide":
         if not (a.request and a.choice):
             ap.error("--request e --choice sao obrigatorios")
+        own = os.path.abspath(a.project)
+        if (own != project and not os.path.isfile(os.path.join(aisef_dir(project), "approvals", a.request + ".json"))
+                and os.path.isfile(os.path.join(aisef_dir(own), "approvals", a.request + ".json"))):
+            # worktree com .aisef proprio (branch de feature inteira, nao fatia): o pedido nasceu nele e e decidido nele
+            print("aviso: %s esta no .aisef do worktree %s, nao no principal; decidido la" % (a.request, own), file=sys.stderr)
+            project = own
+        if not os.path.isfile(os.path.join(aisef_dir(project), "approvals", a.request + ".json")):
+            ap.error("pedido %s nao existe em %s" % (a.request, os.path.join(aisef_dir(project), "approvals")))
         req = decide(project, a.request, a.choice, a.option, a.note,
-                     [x for x in a.ack.split(",") if x], a.authorization)
+                     [x for x in a.ack.split(",") if x], a.authorization, rating=a.rating,
+                     aspects=[x.strip() for x in a.aspects.split(",") if x.strip()])
         print("%s -> %s%s" % (a.request, req["status"],
                               " (gerou %s)" % req["resulting_ref"]["id"] if req.get("resulting_ref") else ""))
         return 0

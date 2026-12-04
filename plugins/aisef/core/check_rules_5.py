@@ -11,7 +11,7 @@ relatorio e acusado. Tudo vale para tarefa com `ui_behavior`: as antigas recebem
 import os
 
 from check_project import *  # noqa: F401,F403
-from aisef_ui import design_skills, is_ui  # noqa: E402
+from aisef_ui import design_skills, is_ui, recipe_gaps  # noqa: E402
 import ui_probe_io  # noqa: E402
 
 OPEN = {"draft", "ready", "in_progress", "blocked"}
@@ -62,7 +62,10 @@ def rules_ui(_cx):
         if st in OPEN:
             _modes(rep, where, project, t)
         if not t.get("ui_behavior"):
-            if st in OPEN:
+            if t.get("ui_gates") and st in DELIVERED - {"completed"}:   # R-13 (0.20): tarefa nova nao escapa dos portoes
+                rep.err("UI-BEHAVIOR-MISSING", where, "tarefa de UI entregue sem ui_behavior: sem ela nao ha sonda, critico nem "
+                        "previa. Declare rotas, larguras, overflow, gestos e estados e refaca a prova")
+            elif st in OPEN:
                 rep.warn("UI-BEHAVIOR-MISSING", where, "tarefa de UI sem ui_behavior: declare rotas, o que muda em cada "
                          "largura, o que fazer quando o conteudo nao cabe, os gestos esperados e os estados, antes de codar")
             continue
@@ -79,8 +82,80 @@ def rules_ui(_cx):
             continue
         r, path = probe_evidence(project, reports, tid)
         _executor_probe(rep, where, tid, t, r, path)
+        _recipe(rep, where, t, [x for x in reports if x.get("task_id") == tid and not is_verifier(x)])
+        _preview(rep, where, tid, st, project)
+        _sketch(rep, where, tid, t, st, project)
+        if st != "completed":
+            _duplicates(rep, where, tid, project)
         if st in VERIFIED:
             _verifier(rep, where, tid, t, project, reports, path)
+
+
+def _recipe(rep, where, t, mine):
+    """P-02: fase da receita fora do relatorio, ou pulada sem motivo (aviso). So para relatorio que registra a receita
+    (ui_recipe) ou fatia com modo declarado: relatorios de antes da 0.19 nao tem o campo."""
+    if not mine or not (mine[-1].get("ui_recipe") or (t.get("ui_design") or {}).get("modes")):
+        return
+    gaps = recipe_gaps(t, mine[-1])
+    if gaps:
+        rep.warn("UI-RECIPE-SKIPPED", where, "receita de UI incompleta no relatorio %s: %s" % (mine[-1].get("report_id"), "; ".join(gaps)))
+
+
+def _duplicates(rep, where, tid, project):
+    """R-14 (0.20): arquivo novo da fatia com o nome de um componente que ja existe em outro arquivo (aviso)."""
+    import ui_consistency
+    import ui_preview
+    repo = os.path.dirname(project)
+    man = ui_preview._load(os.path.join(ui_preview.ui_dir(repo, tid), "preview", "manifest.json"), {}) or {}
+    for new, old in ui_consistency.duplicates(repo, [f["path"] for f in man.get("changed") or [] if f.get("new")]):
+        rep.warn("DESIGN-COMPONENT-DUPLICATE", where, "%s parece duplicar %s: reuse o componente que ja existe (inventario em "
+                 "tokens.components)" % (new, old))
+
+
+def _sketch(rep, where, tid, t, st, project):
+    """R-06 (0.20): fatia page ou recreate so e entregue com o esboco escolhido pelo usuario, ou dispensado com motivo."""
+    ud = t.get("ui_design") or {}
+    if st == "completed" or not ({"page", "recreate"} & set(ud.get("modes") or [])):
+        return
+    if ud.get("sketch") == "skip":
+        if not (ud.get("sketch_skip_reason") or "").strip():
+            rep.err("UI-SKETCH-MISSING", where, "esboco dispensado sem motivo (ui_design.sketch_skip_reason)")
+        return
+    import ui_moodboard
+    if not ui_moodboard.decision(os.path.dirname(project), tid):
+        rep.err("UI-SKETCH-MISSING", where, "fatia %s entregue sem esboco escolhido pelo usuario: variantes em "
+                ".aisef/reports/ui/%s/sketch/variants/ e python -I <CORE>/ui_moodboard.py request --project . --task %s"
+                % ("/".join(sorted({"page", "recreate"} & set(ud["modes"]))), tid, tid))
+
+
+def _preview(rep, where, tid, st, project):
+    """P-04: fatia de UI entregue com a previa; validada so com a previa aprovada pelo usuario e intacta. Fatia ja
+    concluida (completed) sem previa nenhuma e de antes da 0.19: nao e cobrada."""
+    import ui_preview
+    repo = os.path.dirname(project)
+    sha = ui_preview.manifest_sha(repo, tid)
+    if sha is None:
+        if st != "completed":
+            rep.err("UI-PREVIEW-MISSING", where, "fatia de UI entregue sem a previa para o usuario: rode python -I <CORE>/ui_preview.py "
+                    "build --project . --task %s e abra o pedido (ui_preview.py request)" % tid)
+        return
+    if st not in VERIFIED:
+        return
+    crit = ui_preview.critique(repo, tid)   # R-10 (0.20): a estetica foi julgada antes de o usuario ver
+    if not crit or crit.get("verdict") not in ("APPROVE", "WARNING"):
+        rep.err("UI-CRITIQUE-MISSING", where, "fatia de UI validada sem o parecer do design-critic com APPROVE ou WARNING "
+                "(.aisef/reports/ui/%s/critique.json: %s)" % (tid, (crit or {}).get("verdict") or "ausente"))
+    req = ui_preview.latest_request(project, tid)
+    if not req or req.get("status") != "approved":
+        rep.err("UI-PREVIEW-UNAPPROVED", where, "fatia de UI validada sem a aprovacao da previa pelo usuario (%s)"
+                % ("pedido %s esta %s" % (req["request_id"], req.get("status")) if req else "nenhum pedido ui_preview"))
+        return
+    if (req.get("ui_preview") or {}).get("manifest_sha256") != sha:
+        rep.err("UI-PREVIEW-UNAPPROVED", where, "a previa aprovada (%s) nao e a atual: a previa foi refeita depois" % req["request_id"])
+        return
+    probs = ui_preview.verify(repo, tid)
+    if probs:
+        rep.err("UI-PREVIEW-UNAPPROVED", where, "aprovada, mas mudou depois: %s" % "; ".join(probs[:3]))
 
 
 def _modes(rep, where, project, t):
@@ -89,6 +164,11 @@ def _modes(rep, where, project, t):
         if sk["missing"]:
             rep.warn("DESIGN-MODE-REF-MISSING", where, "modo %s sem ui_design.reference: diga a URL ou a imagem de referencia "
                      "(copia-se estrutura e ritmo, nunca logo, marca, texto ou imagem)" % sk["mode"])
+        if sk["mode"] == "page" and not sk["reference"] and not (t.get("ui_design") or {}).get("reference") and project:
+            import ui_reference   # R-05 (0.20): tela sem referencia propria usa as do projeto; sem nenhuma, avisa
+            if not ui_reference.load(os.path.dirname(project))["references"]:
+                rep.warn("DESIGN-PAGE-REF-MISSING", where, "fatia page sem referencia visual (nem da tela, em ui_design.reference, "
+                         "nem do projeto, em .aisef/design/references): pergunte ao usuario no ramo interface do Grill")
         if not sk["installed"]:
             rep.warn("DESIGN-SKILL-ABSENT", where, "modo %s pede a skill %s, que nao esta instalada: instale pela aisef-tooling "
                      "(%s), decisao do usuario" % (sk["mode"], sk["skill"], sk["source"]))
@@ -164,7 +244,9 @@ def rules_slop(_cx):
             cfg = json.load(fh)
     except (OSError, ValueError, TypeError):
         return
-    if not isinstance(cfg, dict) or cfg.get("slop_check") != "on_acceptance":
+    # R-15 (0.20): com autoridade de design, a checagem de cara de IA no aceite e o padrao (slop_check: "off" desliga)
+    default = "on_acceptance" if os.path.isfile(os.path.join(project, "design", "tokens.json")) else None
+    if not isinstance(cfg, dict) or cfg.get("slop_check", default) != "on_acceptance":
         return
     import glob
     stamps = []

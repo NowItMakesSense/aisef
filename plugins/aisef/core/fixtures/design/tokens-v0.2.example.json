@@ -1,0 +1,44 @@
+{
+  "schema_version": "0.2.0",
+  "version": 2,
+  "status": "proposed",
+  "kind": "dashboard",
+  "direction": {
+    "adjectives": ["preciso", "calmo", "confiavel"],
+    "density": "balanced",
+    "references": [
+      { "name": "painel-referencia", "url": "https://exemplo.test/painel", "path": ".aisef/design/references/manifest.json", "why": "hierarquia clara entre o titulo, os contadores e a lista" }
+    ],
+    "anti_references": ["cara de admin generico com tudo em card", "gradiente roxo"],
+    "voice": { "tone": "direto e gentil, sem jargao", "examples": ["Nada para aprovar agora.", "Alteracao aplicada no LinkedIn."], "language": "pt-BR" },
+    "audience": "pessoa em busca de emprego, no desktop e no celular, em sessoes curtas"
+  },
+  "typography": {
+    "families": { "body": "IBM Plex Sans", "mono": "IBM Plex Mono" },
+    "scale": { "xs": "0.75rem", "base": "0.875rem", "md": "1rem", "lg": "1.25rem", "xl": "1.5rem", "2xl": "2rem" },
+    "weights": [400, 500, 600]
+  },
+  "colors": { "accent": "#1D4ED8", "danger": "#B91C1C" },
+  "themes": {
+    "light": { "bg": "#FAFAF9", "surface": "#FFFFFF", "surface-2": "#F4F4F3", "fg": "#1C1C1A", "muted": "#5F5E5A", "border": "#E4E4E2",
+               "accent": "#1D4ED8", "on-accent": "#FFFFFF", "success": "#15803D", "warning": "#B45309", "danger": "#B91C1C" },
+    "dark": { "bg": "#111110", "surface": "#1A1A19", "surface-2": "#242423", "fg": "#EDEDEA", "muted": "#A3A29C", "border": "#33332F",
+              "accent": "#7AA2FF", "on-accent": "#111110", "success": "#4ADE80", "warning": "#FBBF24", "danger": "#F87171" }
+  },
+  "spacing": { "1": "4px", "2": "8px", "3": "12px", "4": "16px", "6": "24px", "8": "32px" },
+  "radius": { "sm": "4px", "md": "6px", "lg": "10px", "pill": "999px" },
+  "breakpoints": { "sm": 480, "md": 768, "lg": 1024 },
+  "layout": { "max_width": "1024px", "shell": "topbar", "grid": { "md": { "columns": 2, "gutter": "16px" } }, "content_patterns": ["list", "table", "detail"] },
+  "icons": { "set": "lucide", "stroke": 1.75, "size": "16px", "delivery": "svg_sprite" },
+  "fonts": { "delivery": "self_host", "files": ["fonts/IBMPlexSans-Regular.woff2", "fonts/IBMPlexMono-Regular.woff2"], "font_display": "swap", "fallback": ["system-ui", "ui-monospace"] },
+  "stack": { "framework": "html do servidor", "css": "plain_css", "component_lib": null, "js": "script local, sem inline" },
+  "motion": { "level": "subtle", "scroll_linked": false, "durations_ms": { "fast": 150, "base": 200 } },
+  "components": [
+    { "name": "Button", "variants": ["primary", "secondary", "danger"], "anatomy": "rotulo curto, icone opcional a esquerda", "states": ["hover", "focus", "disabled", "busy"] },
+    { "name": "EmptyState", "anatomy": "titulo, uma frase e o proximo passo", "states": [] },
+    "StatusPill"
+  ],
+  "empty_states": { "tone": "explica o motivo e o proximo passo", "illustration": false, "next_step": true },
+  "rules": ["cor so para estado; azul so para acao"],
+  "sources": ["user", "reference-capture", "ui-ux-pro-max"]
+}

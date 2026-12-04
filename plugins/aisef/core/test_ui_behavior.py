@@ -110,7 +110,7 @@ try:
     def rules(tasks, reports):
         rep = cp.Report()
         r5.rules_ui({"project": path(), "tasks": tasks, "reports": reports, "rep": rep})
-        return [(f["rule"], f["message"]) for f in rep.findings]
+        return [(f["rule"], f["message"]) for f in rep.findings if not f["rule"].startswith("UI-PREVIEW")]  # previa: test_ui_preview
 
     def task(status, ub=True):
         t = json.loads(json.dumps(t11))

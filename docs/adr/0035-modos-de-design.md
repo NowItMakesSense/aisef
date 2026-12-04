@@ -31,3 +31,7 @@ Sem modo declarado, a fatia segue como antes.
 A comparação no mesmo componente do HireMe mostrou o problema. A Taste sorteia uma direção de arte própria (fonte, cor do botão, paleta) e pede para adotá-la inteira. Mesmo com `--keep palette,type`, ela troca a composição: título em saudação, painéis tonais, raios e alturas dela. Numa tela de app já desenhada, o componente destoa do resto. O Impeccable trata tela de app como trabalho de consistência ("refinamento preserva").
 
 Decisão do usuário: voltar à regra anterior. A Taste fica em `marketing_site` e `mixed` (proposta dos tokens e páginas); o modo `component` usa o Impeccable (`typeset`, `layout`, `polish`, `audit`), sempre dentro dos tokens.
+
+## Revisão (0.20, ADR 0041)
+
+A Taste passa a entrar também em telas de app (`product_app`, `dashboard`), mas **só na fase de esboço**: propõe variantes no modo de telas de app dela, e a variante que o usuário escolher manda. Em `marketing_site` e `mixed`, continua valendo na tela toda. Componente continua com o Impeccable.

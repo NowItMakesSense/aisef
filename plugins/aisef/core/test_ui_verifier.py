@@ -101,7 +101,7 @@ try:
         t["state"]["status"] = status
         rep = cp.Report()
         r5.rules_ui({"project": path(), "tasks": {"T-011": t}, "reports": reports, "rep": rep})
-        return [(f["rule"], f["message"]) for f in rep.findings]
+        return [(f["rule"], f["message"]) for f in rep.findings if not f["rule"].startswith("UI-PREVIEW")]  # previa: test_ui_preview
 
     ex = rpt("RPT-T-011-1", "T-011", "implementer", "implementer", probe_dir("T-011", "probe"))
     ve = probe_dir("T-011", "verify")

@@ -163,9 +163,20 @@ Recomendacao padrao para projeto com UI, sempre usada dentro da autoridade de de
 | GSAP (`gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`) | `claude plugin marketplace add greensock/gsap-skills` e instalar pelo `/plugin`, ou copiar `skills/gsap-*` para `~/.claude/skills` (conferido no commit `aed9cfd`) | Baixo: oficial da GreenSock, so texto. Modo `motion` |
 | `img2threejs` | `img2threejs/img2threejs` (a organizacao oficial; ignore as copias): clone, leia e copie para `~/.claude/skills/img2threejs` sem o `.git`, com o commit fixado (conferido no `0c0c49b`) | Medio: 234 scripts Python; sem hook nem credencial; a visao de personagens baixa modelos MediaPipe quando usada. Modo `3d` |
 
-Os modos de design das fatias (`ui_design.modes`) dizem qual skill cada fatia usa (`CORE/design-skills.v0.1.json`). Quando o `aisef-check` avisar `DESIGN-SKILL-ABSENT`, ofereca a instalacao da linha correspondente.
+Os modos de design das fatias (`ui_design.modes`) dizem qual skill cada fatia usa (`CORE/design-skills.v0.2.json`). Quando o `aisef-check` avisar `DESIGN-SKILL-ABSENT`, ofereca a instalacao da linha correspondente.
 
 Confirme os comandos nas fontes antes de propor (os projetos mudam rapido) e registre no `.aisef/tooling.md`.
+
+### Referencias visuais (0.20, R-01)
+Para a entrevista visual da **aisef-design** e o esboco das fatias, o projeto precisa de onde tirar referencias bonitas e atuais. O catalogo `CORE/design-sources.v0.1.json` lista cada fonte com custo, autenticacao, para onde vao os dados, risco e origem. Ofereca nesta ordem, sempre com o OK do usuario:
+1. **Padrao, gratis, sem conta (verificado em 2026-12-03):**
+   - a captura do proprio AISEF (`CORE/ui_reference.py add`, sem MCP): rola a pagina, espera as animacoes de entrada e captura em 375, 768 e 1440 px com hash. E a prova que vai para a prancha e a previa;
+   - o Playwright MCP para explorar URLs (`@playwright/mcp@0.0.86`, sempre com `--output-dir`, senao ele grava em `.playwright-mcp/` dentro do repositorio; `file://` e bloqueado);
+   - o `frontend-design` e a Taste para direcao de arte;
+   - o MCP do shadcn (`shadcn@4.23.0`) quando a stack for React com Tailwind, com os registries `@aceternity`, `@magicui`, `@react-bits` e `@kokonut`. Ele entrega **codigo**, nao imagens: serve para construir, nao como referencia visual.
+2. **Opcional, com conta gratis:** Lazyweb (281 mil telas; 2.000 chamadas por dia). Exige cadastro e token, registra as consultas e as envia a provedores de IA, e a licenca das telas nao esta publicada. O endpoint publico sem conta nao da acesso a telas. Ofereca dizendo isso; criar a conta e decisao do usuario.
+3. **Opcionais pagos:** Refero e Mobbin (telas e fluxos reais por busca), so se o usuario assinar; Figma MCP se houver arquivo no Figma; 21st MCP com chave propria.
+Nunca ofereca o que esta em `vetoed` (scrapers de galerias, MCPs comunitarios de Mobbin e Refero). Registry de componentes injeta codigo de terceiros: o diff passa por revisao como qualquer outro. Referencia serve para estrutura, ritmo e proporcao: nunca copie logo, marca, texto ou imagem.
 
 ## 8. Revisao periodica (o que fica, o que sai)
 Quando o `next` trouxer `guide.tooling_review_due` (padrao: a cada feature aceita; `"tooling": {"review_every": N}` no `config.json`, 0 desliga), ou quando o usuario pedir:

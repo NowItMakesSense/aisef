@@ -33,6 +33,7 @@
         "measured": { "type": "boolean" },
         "unslop": { "type": "string" },
         "deeper": { "type": "string" },
+        "rendered": { "type": "integer", "minimum": 0, "description": "R-15 (0.20): sinais de cara de template vindos da tela renderizada pela sonda." },
         "by_pattern": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } },
         "findings": {
           "type": "array", "maxItems": 400,

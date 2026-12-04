@@ -63,12 +63,15 @@
     },
     "ui_design": {
       "type": "object", "additionalProperties": false, "required": ["modes"],
-      "description": "Opcional (V-02, 0.18): modos de design da fatia de UI. Cada modo traz a skill que o frontend carrega (core/design-skills.v0.1.json): component -> Taste, page -> UI/UX Pro Max, recreate -> emil-design-eng, motion -> GSAP, 3d -> img2threejs. Os tokens de design continuam mandando.",
+      "description": "Opcional (V-02, 0.18): modos de design da fatia de UI. Cada modo traz a skill que o frontend carrega (core/design-skills.v0.2.json): component -> Impeccable, page -> UI/UX Pro Max, recreate -> emil-design-eng, motion -> GSAP, 3d -> img2threejs. Os tokens de design continuam mandando. Desde a 0.19 cada modo tem uma receita em fases (P-02).",
       "properties": {
         "modes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["component", "page", "recreate", "motion", "3d"] } },
-        "reference": { "type": "string", "minLength": 3, "description": "URL ou caminho da imagem de referencia. Exigida em recreate e 3d. Copia-se estrutura e ritmo, nunca logo, marca, texto ou imagem de terceiros." }
+        "reference": { "type": "string", "minLength": 3, "description": "URL ou caminho da imagem de referencia. Exigida em recreate e 3d. Copia-se estrutura e ritmo, nunca logo, marca, texto ou imagem de terceiros." },
+        "sketch": { "enum": ["required", "skip"], "description": "R-06 (0.20): esboco aprovado antes do codigo. Obrigatorio em page e recreate; skip so com sketch_skip_reason (ex.: ajuste pequeno numa tela que ja existe)." },
+        "sketch_skip_reason": { "type": "string", "minLength": 10 }
       }
     },
+    "ui_gates": { "const": "0.20", "description": "R-13 (0.20): tarefa de UI criada com os portoes da 0.20; sem ui_behavior ela nao e entregue (UI-BEHAVIOR-MISSING vira erro)." },
     "reopen_cycle": { "type": "integer", "minimum": 1, "default": 1, "description": "Ciclo da feature (reabertura cria novo ciclo)." },
     "review": {
       "type": "object", "additionalProperties": false,
@@ -267,7 +270,8 @@
           "enum": ["draft", "ready", "in_progress", "blocked", "executed", "validated", "completed", "rejected", "cancelled"],
           "description": "executed = agente terminou; validated = criterios verificados; completed = orquestrador aceitou e integrou. Reprovacao volta ao executor com evidencias."
         },
-        "rejection_count": { "type": "integer", "minimum": 0, "default": 0 }
+        "rejection_count": { "type": "integer", "minimum": 0, "default": 0 },
+        "attempt": { "type": "integer", "minimum": 1, "description": "P-05 (0.19): tentativa atual da fatia; sobe quando o usuario pede mudanca na previa de UI." }
       }
     },
 

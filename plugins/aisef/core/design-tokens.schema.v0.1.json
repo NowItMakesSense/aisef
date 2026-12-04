@@ -2,67 +2,704 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aisef.dev/schemas/design-tokens/0.1.0",
   "title": "AISEF Design Tokens",
-  "description": "Autoridade de design do projeto (.aisef/design/tokens.json). Decidida uma vez, aprovada como decisao arquitetural, e dentro dela as skills de design (Impeccable, Taste, UI/UX Pro Max) e o agente frontend trabalham. O design_check.py compara o codigo de UI com estes valores.",
+  "description": "Autoridade de design do projeto (.aisef/design/tokens.json). Decidida uma vez, aprovada como decisao arquitetural, e dentro dela as skills de design (Impeccable, Taste, UI/UX Pro Max) e o agente frontend trabalham. O design_check.py compara o codigo de UI com estes valores. Desde a 0.20 (R-07, ADR 0040) aceita schema_version 0.2.0, que exige a direcao visual decidida com o usuario (referencias, adjetivos, densidade, voz), temas com papeis semanticos, layout, icones, entrega de fontes e a stack de UI. Tokens 0.1.0 continuam validos, com o aviso DESIGN-TOKENS-V1.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "version", "status", "kind", "typography", "colors", "spacing", "motion", "sources"],
+  "required": [
+    "schema_version",
+    "version",
+    "status",
+    "kind",
+    "typography",
+    "colors",
+    "spacing",
+    "motion",
+    "sources"
+  ],
   "properties": {
-    "schema_version": { "const": "0.1.0" },
-    "version": { "type": "integer", "minimum": 1 },
-    "status": { "enum": ["proposed", "approved", "superseded"] },
-    "kind": { "enum": ["product_app", "dashboard", "marketing_site", "mixed"], "description": "Tipo de produto. Desde a 0.18 as skills saem do modo de cada fatia (ui_design.modes, core/design-skills.v0.1.json): a Taste so entra em marketing_site e mixed; o modo component usa o Impeccable em qualquer kind." },
+    "schema_version": {
+      "enum": [
+        "0.1.0",
+        "0.2.0"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "approved",
+        "superseded"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "product_app",
+        "dashboard",
+        "marketing_site",
+        "mixed"
+      ],
+      "description": "Tipo de produto. As skills saem do modo de cada fatia (ui_design.modes, core/design-skills.v0.3.json). Desde a 0.20 a Taste tambem vale em product_app e dashboard (telas de app), sempre dentro dos tokens."
+    },
     "approval": {
-      "type": "object", "additionalProperties": false, "required": ["request_id"],
-      "properties": { "request_id": { "type": "string" }, "approved_at": { "type": "string", "format": "date-time" } }
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
     },
     "typography": {
-      "type": "object", "additionalProperties": false, "required": ["families", "scale"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "families",
+        "scale"
+      ],
       "properties": {
         "families": {
-          "type": "object", "minProperties": 1,
-          "additionalProperties": { "type": "string", "minLength": 2 },
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 2
+          },
           "description": "Papel -> familia (ex.: display, body, mono). So estas familias podem aparecer no codigo."
         },
         "scale": {
-          "type": "object", "minProperties": 3,
-          "additionalProperties": { "type": "string", "pattern": "^[0-9.]+(px|rem|em)$" },
+          "type": "object",
+          "minProperties": 3,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9.]+(px|rem|em)$"
+          },
           "description": "Nome -> tamanho (ex.: xs 0.75rem ... 3xl 2.5rem)."
         },
-        "line_height": { "type": "object", "additionalProperties": { "type": ["number", "string"] } },
-        "weights": { "type": "array", "items": { "type": "integer", "minimum": 100, "maximum": 900 } }
+        "line_height": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        },
+        "weights": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 900
+          }
+        }
       }
     },
     "colors": {
-      "type": "object", "minProperties": 2,
-      "additionalProperties": { "type": "string", "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+      "type": "object",
+      "minProperties": 2,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+      },
       "description": "Nome -> cor em hex. Cores fora desta lista no codigo de UI sao violacoes."
     },
     "spacing": {
-      "type": "object", "minProperties": 3,
-      "additionalProperties": { "type": "string", "pattern": "^[0-9.]+(px|rem|em)$" }
+      "type": "object",
+      "minProperties": 3,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9.]+(px|rem|em)$"
+      }
     },
-    "radius": { "type": "object", "additionalProperties": { "type": "string" } },
-    "shadows": { "type": "object", "additionalProperties": { "type": "string" } },
-    "breakpoints": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 240 } },
+    "radius": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "shadows": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "breakpoints": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 240
+      }
+    },
     "motion": {
-      "type": "object", "additionalProperties": false, "required": ["level"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level"
+      ],
       "properties": {
-        "level": { "enum": ["none", "subtle", "expressive"] },
-        "scroll_linked": { "type": "boolean", "default": false },
-        "durations_ms": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 2000 } },
-        "respects_reduced_motion": { "type": "boolean", "default": true }
+        "level": {
+          "enum": [
+            "none",
+            "subtle",
+            "expressive"
+          ]
+        },
+        "scroll_linked": {
+          "type": "boolean",
+          "default": false
+        },
+        "durations_ms": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000
+          }
+        },
+        "respects_reduced_motion": {
+          "type": "boolean",
+          "default": true
+        }
       }
     },
     "components": {
-      "type": "array", "items": { "type": "string" },
-      "description": "Inventario de componentes do design system (botao, campo, tabela...). UI nova reusa estes antes de criar outro."
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "anatomy": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "states": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "description": "Inventario de componentes. UI nova reusa estes antes de criar outro. Desde a 0.20 cada um pode ter variantes, anatomia curta e estados."
     },
-    "rules": { "type": "array", "items": { "type": "string" }, "description": "Regras de direcao de arte em frases curtas." },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Regras de direcao de arte em frases curtas."
+    },
     "sources": {
-      "type": "array", "minItems": 1,
-      "items": { "enum": ["ui-ux-pro-max", "taste-skill", "impeccable", "frontend-design", "emil-design-eng", "gsap", "img2threejs", "existing-codebase", "user"] },
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "ui-ux-pro-max",
+          "taste-skill",
+          "impeccable",
+          "frontend-design",
+          "emil-design-eng",
+          "gsap",
+          "img2threejs",
+          "existing-codebase",
+          "user",
+          "reference-capture",
+          "refero",
+          "mobbin",
+          "lazyweb",
+          "figma"
+        ]
+      },
       "description": "De onde vieram as decisoes."
     },
-    "ignore_paths": { "type": "array", "items": { "type": "string" }, "description": "Globs que o design_check ignora (ex.: vendor/**, o proprio arquivo de tokens CSS)." }
-  }
+    "ignore_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Globs que o design_check ignora (ex.: vendor/**, o proprio arquivo de tokens CSS)."
+    },
+    "direction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adjectives",
+        "density",
+        "references",
+        "anti_references",
+        "voice"
+      ],
+      "description": "R-04: o gosto do usuario, perguntado na entrevista visual da aisef-design antes de propor tokens.",
+      "properties": {
+        "adjectives": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        },
+        "density": {
+          "enum": [
+            "compact",
+            "balanced",
+            "airy"
+          ]
+        },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "why"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "description": "Manifesto em .aisef/design/references/ (ui_reference.py)."
+              },
+              "why": {
+                "type": "string",
+                "minLength": 5
+              }
+            }
+          }
+        },
+        "anti_references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "O que o usuario nao quer (pode ser vazio, mas tem de ter sido perguntado)."
+        },
+        "voice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tone"
+          ],
+          "properties": {
+            "tone": {
+              "type": "string",
+              "minLength": 3
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "language": {
+              "type": "string"
+            }
+          }
+        },
+        "brand": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "logo": {
+              "type": "string"
+            },
+            "must_keep": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "audience": {
+          "type": "string"
+        }
+      }
+    },
+    "themes": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "light": {
+          "type": "object",
+          "required": [
+            "bg",
+            "surface",
+            "fg",
+            "muted",
+            "border",
+            "accent",
+            "on-accent",
+            "danger"
+          ],
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+          },
+          "properties": {
+            "bg": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "surface-2": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "fg": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "muted": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "border": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "accent-hover": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "on-accent": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "success": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "warning": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "danger": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            }
+          },
+          "description": "Papel semantico -> cor. Papeis conhecidos: bg, surface, surface-2, fg, muted, border, accent, accent-hover, on-accent, success, warning, danger."
+        },
+        "dark": {
+          "type": "object",
+          "required": [
+            "bg",
+            "surface",
+            "fg",
+            "muted",
+            "border",
+            "accent",
+            "on-accent",
+            "danger"
+          ],
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+          },
+          "properties": {
+            "bg": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "surface": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "surface-2": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "fg": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "muted": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "border": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "accent-hover": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "on-accent": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "success": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "warning": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            },
+            "danger": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+            }
+          },
+          "description": "Papel semantico -> cor. Papeis conhecidos: bg, surface, surface-2, fg, muted, border, accent, accent-hover, on-accent, success, warning, danger."
+        }
+      },
+      "description": "Cores por tema e por papel. Substitui a lista plana colors como fonte para contraste (design_check contrast)."
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_width",
+        "shell"
+      ],
+      "properties": {
+        "max_width": {
+          "type": "string",
+          "pattern": "^[0-9.]+(px|rem|em|ch)$"
+        },
+        "shell": {
+          "enum": [
+            "none",
+            "topbar",
+            "sidebar",
+            "topbar+sidebar"
+          ]
+        },
+        "grid": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "columns": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24
+              },
+              "gutter": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "content_patterns": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "list",
+              "table",
+              "cards",
+              "detail",
+              "form",
+              "feed",
+              "board"
+            ]
+          }
+        }
+      }
+    },
+    "icons": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "set",
+        "delivery"
+      ],
+      "properties": {
+        "set": {
+          "type": "string",
+          "minLength": 2
+        },
+        "stroke": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "size": {
+          "type": "string"
+        },
+        "delivery": {
+          "enum": [
+            "inline_svg",
+            "svg_sprite",
+            "package",
+            "icon_font"
+          ]
+        }
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delivery"
+      ],
+      "properties": {
+        "delivery": {
+          "enum": [
+            "self_host",
+            "system",
+            "google_fonts",
+            "package"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "font_display": {
+          "enum": [
+            "swap",
+            "optional",
+            "fallback",
+            "block",
+            "auto"
+          ]
+        },
+        "fallback": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Familias de reserva permitidas (ex.: system-ui, Arial). So estas passam no design_check alem das familias dos tokens."
+        }
+      }
+    },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "framework",
+        "css"
+      ],
+      "properties": {
+        "framework": {
+          "type": "string"
+        },
+        "css": {
+          "enum": [
+            "tailwind",
+            "css_modules",
+            "plain_css",
+            "css_in_js",
+            "other"
+          ]
+        },
+        "component_lib": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "registries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "js": {
+          "type": "string"
+        }
+      }
+    },
+    "empty_states": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tone": {
+          "type": "string"
+        },
+        "illustration": {
+          "type": "boolean"
+        },
+        "next_step": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "0.2.0"
+          }
+        },
+        "required": [
+          "schema_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "direction",
+          "themes",
+          "layout",
+          "icons",
+          "fonts",
+          "stack"
+        ]
+      }
+    }
+  ]
 }
