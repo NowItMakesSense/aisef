@@ -86,6 +86,9 @@ check("self_host sem arquivo nem @font-face: acusa os dois", any("ausente" in b[
 face = "@font-face{font-family:\"IBM Plex Sans\";src:url(/fonts/IBMPlexSans-Regular.woff2)}\n@font-face{font-family:'IBM Plex Mono';src:url(x)}\n"
 p = project({"web/i.css": face + OK_CSS, "public/fonts/IBMPlexSans-Regular.woff2": "x", "public/fonts/IBMPlexMono-Regular.woff2": "x"}, V2)
 check("arquivo presente e @font-face declarado: carrega", dr.font_loading(p, dc.ui_files(p, [], []), V2) == [])
+pdf = dict(V2, typography=dict(V2["typography"], families=dict(V2["typography"]["families"], resume="Arimo")))
+got = dr.font_loading(p, dc.ui_files(p, [], []), pdf)
+check("familia que nenhuma pagina usa (fonte do PDF) nao pede @font-face", got == [], got)
 
 # contraste
 check("temas do exemplo passam no contraste", dr.theme_contrast(V2) == [], dr.theme_contrast(V2))

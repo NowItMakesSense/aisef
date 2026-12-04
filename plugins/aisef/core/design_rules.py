@@ -186,6 +186,9 @@ def font_loading(project, files, tokens):
             pass
     for fam in set((tokens.get("typography") or {}).get("families", {}).values()):
         first = fam.split(",")[0].strip().strip("\"'").lower()
+        # familia que nenhuma pagina usa (ex.: a fonte de um PDF, embutida nele) nao precisa de @font-face
+        if first and not re.search(r"font-family\s*:[^;{}]*" + re.escape(first), text):
+            continue
         if first and not re.search(r"@font-face\s*{[^}]*font-family\s*:\s*[\"']?" + re.escape(first), text):
             out.append({"kind": "font-load", "value": "sem @font-face para %s: a pagina cai na fonte de reserva" % first})
     return out

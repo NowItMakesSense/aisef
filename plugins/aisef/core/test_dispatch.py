@@ -177,7 +177,7 @@ for bad_ in (lambda: aisef_review.record(proj, "T-012", "code-reviewer", "APPROV
         check("record recusa APPROVE com HIGH e papel que nao e avaliador", False)
     except SystemExit:
         check("record recusa APPROVE com HIGH e papel que nao e avaliador", True)
-check("prompt do revisor manda gravar com o record (com sufixo na revisao dupla)", "record --project . --task T-012 --role code-reviewer" in d2[0]["prompt"] and "--suffix -B" in d2[0]["prompt"], d2[0]["prompt"])
+check("prompt do revisor manda gravar com o record (com sufixo na revisao dupla)", "record --project . --task T-012 --role code-reviewer" in d2[0]["prompt"] and "--suffix=-B" in d2[0]["prompt"], d2[0]["prompt"])
 arch_p = os.path.join(proj, ".aisef", "architecture.json")
 json.dump({"stacks": [{"id": "typescript"}, {"id": "react"}]}, open(arch_p, "w", encoding="utf-8"))
 ui = dict(t12, touches=["ui"], scope=dict(t12["scope"], paths_allowed=["web/src/Login.tsx"]))
