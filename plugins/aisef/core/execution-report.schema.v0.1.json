@@ -12,6 +12,14 @@
     "intervention", "technical_report", "integrity"
   ],
   "properties": {
+    "ui_recipe": {
+      "type": "array",
+      "description": "Opcional (P-02, 0.19): fases da receita de UI (mandatory.ui.recipe) na ordem feita. Pulada exige motivo.",
+      "items": { "type": "object", "required": ["phase", "status"], "additionalProperties": false,
+        "properties": { "phase": { "enum": ["understand", "sketch", "build", "stress", "refine", "prove"] },
+                        "status": { "enum": ["done", "skipped"] }, "reason": { "type": "string" },
+                        "evidence_ids": { "type": "array", "items": { "type": "string" } } } }
+    },
     "schema_version": { "const": "0.1.0" },
     "report_id": { "$ref": "#/$defs/id" },
     "task_id": { "$ref": "#/$defs/id" },

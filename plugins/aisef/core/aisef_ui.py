@@ -25,10 +25,21 @@ def is_ui(t):
     return "ui" in (t.get("touches") or []) or role == "frontend"
 
 
+def refuse_quick(paths):
+    """R-13 (0.20): mudanca em arquivo de interface nao vai pelo caminho rapido (sem sonda, critico nem previa)."""
+    import aisef_triage
+    ui = aisef_triage.ui_paths(paths or [])
+    if ui:
+        raise SystemExit("nada foi criado; %s e interface: use a triagem (aisef_triage.py), que da lean com fatia de UI "
+                         "(sonda, critico de design e previa para voce aprovar)" % ", ".join(ui[:3]))
+
+
 def add_criteria(project, tasks):
-    """Acrescenta os criterios de UI ao brief: tokens de design (quando ha autoridade) e a sonda (quando ha ui_behavior)."""
+    """Acrescenta os criterios de UI ao brief: tokens de design (quando ha autoridade) e a sonda (quando ha ui_behavior).
+    R-13 (0.20): marca a tarefa de UI com ui_gates 0.20, que liga as regras duras (UI-BEHAVIOR-MISSING como erro)."""
     tokens = os.path.isfile(os.path.join(ap.aisef_dir(project), "design", "tokens.json"))
     for t in [t for t in tasks if is_ui(t)]:
+        t.setdefault("ui_gates", "0.20")
         if tokens:
             t["criteria"].setdefault("AC-%s-DESIGN" % t["id"], {
                 "text": "UI sem cores nem fontes fora da autoridade de design (.aisef/design/tokens.json)",
@@ -49,6 +60,9 @@ def ensure_verifier(project):
     path = os.path.join(ap.aisef_dir(project), "contracts", "agents", "ui-verifier.json")
     if not os.path.exists(path):
         aisef_agents.write_agent_drafts(project, ["ui-verifier"])
+    crit = os.path.join(ap.aisef_dir(project), "contracts", "agents", "design-critic.json")
+    if not os.path.exists(crit):   # R-10 (0.20): o critico de design acompanha o verificador
+        aisef_agents.write_agent_drafts(project, ["design-critic"])
     with open(path, encoding="utf-8") as fh:
         active = (json.load(fh) or {}).get("status") == "active"
     if not active:
@@ -59,7 +73,7 @@ def ensure_verifier(project):
 
 
 # ---------------------------------------------------------------------------- V-02: modos de design -> skills
-MODES_FILE = os.path.join(HERE, "design-skills.v0.1.json")
+MODES_FILE = os.path.join(HERE, "design-skills.v0.2.json")
 
 
 def design_modes():
@@ -104,3 +118,93 @@ def design_skills(task, project=None, installed=None):
                     "reference": ud.get("reference") if "reference" in d.get("requires", []) else None,
                     "missing": missing})
     return out
+
+
+# ---------------------------------------------------------------------------- P-02: receita por fase
+def catalog():
+    with open(MODES_FILE, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def recipe_for(task, project=None, installed=None):
+    """Receita da fatia de UI: as fases dos modos declarados, mescladas na ordem do catalogo, sem fase repetida (a
+    fase que aparece em dois modos junta as regras e as skills). Fatia de UI sem modo recebe a receita minima. Skill
+    ausente nao trava: a fase sai `skipped_skill` e segue com a regra minima (D2). Nunca traz o texto da skill."""
+    if not is_ui(task):
+        return None
+    cat = catalog()
+    modes = [m for m in ((task.get("ui_design") or {}).get("modes") or []) if m in cat["modes"]]
+    sources = [(m, cat["modes"][m]["recipe"]) for m in modes] or [(None, cat["minimal_recipe"])]
+    check = installed or (lambda n: skill_installed(n, project))
+    tid = task.get("task_id") or "<T>"
+    merged = {}
+    for mode, recipe in sources:
+        for ph in recipe:
+            cur = merged.setdefault(ph["phase"], {"phase": ph["phase"], "modes": [], "steps": [], "optional": True})
+            cur["modes"].append(mode)
+            cur["optional"] = cur["optional"] and bool(ph.get("optional"))
+            step = {k: (v.replace("<T>", tid) if isinstance(v, str) else v) for k, v in ph.items() if k not in ("phase", "optional")}
+            if step["skill"]:
+                step["installed"] = bool(check(step["skill"]))
+                if not step["installed"]:
+                    step["skipped_skill"] = "skill %s ausente: siga a regra minima" % step["skill"]
+            if step not in cur["steps"]:
+                cur["steps"].append(step)
+    return [merged[p] for p in cat["phases"] if p in merged]
+
+
+def precedence():
+    return catalog()["precedence"]
+
+
+def recipe_gaps(task, report):
+    """UI-RECIPE-SKIPPED: fases obrigatorias da receita que o Execution Report nao registrou, ou pulou sem motivo."""
+    rec = recipe_for(task, installed=lambda _n: True)
+    if not rec:
+        return []
+    done = {r.get("phase"): r for r in (report.get("ui_recipe") or []) if isinstance(r, dict)}
+    out = []
+    for ph in rec:
+        if ph["optional"]:
+            continue
+        got = done.get(ph["phase"])
+        if not got:
+            out.append("%s: fase nao registrada" % ph["phase"])
+        elif got.get("status") == "skipped" and not (got.get("reason") or "").strip():
+            out.append("%s: pulada sem motivo" % ph["phase"])
+    return out
+
+
+# ---------------------------------------------------------------------------- P-06: sugestao de modo
+_HINTS = [("recreate", ("recriar", "recria", "copiar o design", "igual ao site", "referencia")),
+          ("3d", ("3d", "three.js", "threejs", "modelo 3")),
+          ("motion", ("animacao", "animação", "animar", "transicao", "transição", "ao rolar", "parallax")),
+          ("page", ("tela", "pagina", "página", "painel", "dashboard", "layout")),
+          ("component", ("botao", "botão", "tabela", "formulario", "formulário", "card", "componente", "modal", "campo"))]
+
+
+def suggest_modes(task):
+    """Modos sugeridos para a fatia, com motivo e confianca. Sempre confirmados pelo usuario (D5): confianca baixa vira
+    pergunta. Fatia que nao toca UI nao recebe sugestao."""
+    if not is_ui(task):
+        return None
+    text = " ".join(str(task.get(k) or "") for k in ("title", "objective")).lower()
+    files = " ".join(task.get("files") or task.get("scope", {}).get("files_allowed") or []).lower()
+    ref = (task.get("ui_design") or {}).get("reference")
+    modes, why = [], []
+    for mode, words in _HINTS:
+        hit = [w for w in words if w in text]
+        if mode == "recreate" and ref:
+            hit.append("referencia anexada")
+        if mode == "3d" and any(x in files for x in ("three", ".glb", ".gltf")):
+            hit.append("arquivo 3D")
+        if hit:
+            modes.append(mode)
+            why.append("%s: %s" % (mode, ", ".join(hit)))
+    # palavras de outro dominio no titulo (seguranca, auth, migracao) com cara de UI: provavel engano, pergunte
+    other = [w for w in ("seguranca", "segurança", "auth", "token", "senha", "csrf", "migracao", "migração", "permissao", "permissão") if w in text]
+    confidence = "high" if len(modes) == 1 and not other else "medium" if modes and not other else "low"
+    return {"modes": modes, "reason": "; ".join(why) or "nada no titulo ou objetivo indica o tipo de trabalho",
+            "confidence": confidence,
+            "ask": confidence == "low" and "Que tipo de trabalho de interface e esta fatia (component, page, recreate, motion, 3d)? %s"
+            % ("Vi termos de %s, que nao sao de interface." % ", ".join(other) if other else "")}

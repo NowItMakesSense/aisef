@@ -1,0 +1,246 @@
+{
+  "$comment": "AISEF R-01 (0.20): fontes de referencia visual, componentes e direcao de arte que a aisef-tooling oferece. Instalar e sempre decisao do usuario. status: default, default_with_review, to_verify (R-02), optional, optional_paid. Pesquisa de 2026-12-03; precos e limites mudam: confira antes de instalar.",
+  "version": "0.1.0",
+  "checked_at": "2026-12-03",
+  "sources": [
+    {
+      "id": "aisef-reference-capture",
+      "name": "Captura de referencia do AISEF (ui_reference.py add)",
+      "kind": "capture",
+      "status": "default",
+      "cost": "free",
+      "license": "do plugin",
+      "auth": "none",
+      "install": "ja incluso no plugin",
+      "endpoint": null,
+      "data_flow": "local",
+      "delivers": "capturas em 375, 768 e 1440 px com hash, ou o print colado pelo usuario",
+      "risk": "URL remota so com --allow-remote; nunca copiar logo, marca, texto ou imagem",
+      "source": "core/ui_reference.py",
+      "pinned": "plugin",
+      "verified_at": null
+    },
+    {
+      "id": "playwright-mcp",
+      "name": "Playwright MCP (Microsoft)",
+      "kind": "capture",
+      "status": "default",
+      "cost": "free",
+      "license": "Apache-2.0",
+      "auth": "none",
+      "install": "claude mcp add playwright -- npx -y @playwright/mcp@0.0.86 --headless --isolated --output-dir .aisef/reports/ui/mcp",
+      "endpoint": null,
+      "data_flow": "local: navegador na maquina do usuario",
+      "delivers": "captura (pagina inteira ou elemento) e arvore de acessibilidade de uma URL, para explorar referencias",
+      "risk": "respeitar os termos do site capturado",
+      "source": "https://github.com/microsoft/playwright-mcp",
+      "pinned": "@playwright/mcp 0.0.86 (publicado em 2026-11-18; a tag latest de 2026-12 resolvia para build alpha do Playwright 1.66)",
+      "verified_at": "2026-12-03",
+      "verified": {
+        "works": true,
+        "startup_s": 8.5,
+        "tools": 25,
+        "notes": [
+          "file:// bloqueado por padrao: sirva a pagina por http local",
+          "sem --output-dir grava capturas e snapshots em .playwright-mcp/ na pasta atual (sujaria o repositorio)",
+          "captura logo depois do navigate sai vazia em site com animacao de entrada: espere (browser_wait_for) antes da captura"
+        ]
+      }
+    },
+    {
+      "id": "shadcn-mcp",
+      "name": "MCP do shadcn",
+      "kind": "component_registry",
+      "status": "default",
+      "when": "stack React com Tailwind",
+      "cost": "free",
+      "license": "MIT",
+      "auth": "none",
+      "install": "npx shadcn@4.23.0 mcp init --client claude",
+      "endpoint": null,
+      "data_flow": "baixa codigo dos registries configurados em components.json",
+      "delivers": "busca e instala componentes de qualquer registry compativel",
+      "registries": [
+        "@aceternity",
+        "@magicui",
+        "@react-bits",
+        "@kokonut"
+      ],
+      "risk": "injeta codigo de terceiros: revise o diff; evite homonimos (shadcn.io, @jpisnice/shadcn-ui-mcp-server)",
+      "source": "https://ui.shadcn.com/docs/mcp",
+      "pinned": "shadcn 4.23.0 (2026-10-27); a 4.24.0 e de 2026-12-03 e a 4.23.1 de 2026-11-25, novas demais",
+      "verified_at": "2026-12-03",
+      "verified": {
+        "works": true,
+        "startup_s": 32.9,
+        "tools": 7,
+        "notes": [
+          "entrega codigo e o comando de instalacao, nao imagens: serve na fase construir, nao como referencia visual",
+          "471 itens no registry @shadcn; busca no @magicui respondeu em 0,3 s",
+          "os comandos sugeridos usam shadcn@latest: troque pela versao fixada"
+        ]
+      }
+    },
+    {
+      "id": "lazyweb-mcp",
+      "name": "Lazyweb",
+      "kind": "reference_gallery",
+      "status": "optional",
+      "cost": "free (2.000 chamadas de pesquisa e 50 relatorios por dia, por conta)",
+      "license": "nao publicada (pagina de copyright em 404; termos de 2026-11-01 proibem raspagem em massa e redistribuicao)",
+      "auth": "conta gratis (e-mail, 18 anos ou mais) e token Bearer em ~/.lazyweb/lazyweb_mcp_token",
+      "install": "claude mcp add --transport http --scope user lazyweb https://www.lazyweb.com/mcp --header \"Authorization: Bearer <token>\" (o instalador oficial e curl | bash: leia antes)",
+      "endpoint": "https://www.lazyweb.com/mcp",
+      "data_flow": "as consultas (parametros, IP, user agent) ficam registradas ate 90 dias e vao a provedores de IA (OpenRouter, OpenAI, Anthropic); analytics PostHog e MCPcat",
+      "delivers": "281 mil telas de apps e paginas (inclui alguns web apps e dashboards); busca de telas, fluxos e experimentos so no endpoint autenticado",
+      "risk": "exige conta (decisao do usuario); licenca das telas nao publicada; o endpoint publico sem conta (/mcp/public) so fala do proprio produto, nao da acesso a telas",
+      "source": "https://design.lazyweb.com",
+      "pinned": null,
+      "verified_at": "2026-12-03",
+      "verified": {
+        "works": "parcial",
+        "notes": [
+          "endpoint publico respondeu em 1,4 s com 9 ferramentas, todas sobre o proprio Lazyweb (preco, comparacao, instalacao)",
+          "nao testado o endpoint autenticado: exige criar conta"
+        ]
+      }
+    },
+    {
+      "id": "refero-mcp",
+      "name": "Refero MCP (oficial)",
+      "kind": "reference_gallery",
+      "status": "optional_paid",
+      "cost": "plano Pro, Team ou Lifetime (8.000 chamadas por mes)",
+      "license": "proprietario",
+      "auth": "OAuth ou Bearer",
+      "install": "claude mcp add --transport http refero https://api.refero.design/mcp",
+      "endpoint": "https://api.refero.design/mcp",
+      "data_flow": "consultas vao a Refero",
+      "delivers": "telas, fluxos e estilos de sites e apps, com cores, tipografia, espacamento e CSS",
+      "risk": "so o endpoint oficial; clones comunitarios vetados",
+      "source": "https://doc.refero.design/mcp/getting-started",
+      "pinned": "servico",
+      "verified_at": null
+    },
+    {
+      "id": "mobbin-mcp",
+      "name": "Mobbin MCP (oficial)",
+      "kind": "reference_gallery",
+      "status": "optional_paid",
+      "cost": "plano Pro, Team ou Enterprise",
+      "license": "proprietario",
+      "auth": "OAuth",
+      "install": "claude mcp add --transport http mobbin https://api.mobbin.com/mcp",
+      "endpoint": "https://api.mobbin.com/mcp",
+      "data_flow": "consultas vao a Mobbin",
+      "delivers": "telas e fluxos de apps reais, por busca",
+      "risk": "so o endpoint oficial; MCPs comunitarios usavam endpoints internos",
+      "source": "https://mobbin.com/mcp",
+      "pinned": "servico",
+      "verified_at": null
+    },
+    {
+      "id": "figma-mcp",
+      "name": "Figma MCP (remoto, oficial)",
+      "kind": "design_to_code",
+      "status": "optional",
+      "when": "o projeto tem arquivo no Figma",
+      "cost": "assento Dev ou Full",
+      "license": "proprietario",
+      "auth": "OAuth",
+      "install": "claude mcp add --transport http figma https://mcp.figma.com/mcp",
+      "endpoint": "https://mcp.figma.com/mcp",
+      "data_flow": "le o arquivo do Figma",
+      "delivers": "frames, variaveis (tokens), capturas e codigo",
+      "risk": "limite por tipo de assento",
+      "source": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation",
+      "pinned": "servico",
+      "verified_at": null
+    },
+    {
+      "id": "frontend-design",
+      "name": "frontend-design (Anthropic)",
+      "kind": "art_direction",
+      "status": "default",
+      "cost": "free",
+      "license": "a confirmar",
+      "auth": "none",
+      "install": "/plugin install frontend-design@claude-plugins-official",
+      "endpoint": null,
+      "data_flow": "local",
+      "delivers": "diretrizes contra estetica generica na construcao",
+      "risk": "baixo",
+      "source": "https://claude.com/marketplace/plugins/frontend-design",
+      "pinned": "plugin oficial",
+      "verified_at": null
+    },
+    {
+      "id": "design-taste-frontend",
+      "name": "Taste Skill v2",
+      "kind": "art_direction",
+      "status": "default",
+      "cost": "free",
+      "license": "MIT",
+      "auth": "none",
+      "install": "npx skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend",
+      "endpoint": null,
+      "data_flow": "local",
+      "delivers": "direcao de arte, inclusive para telas de app (dashboards, admin, configuracoes)",
+      "risk": "v2 experimental; sempre subordinada aos tokens",
+      "source": "https://github.com/Leonxlnx/taste-skill",
+      "pinned": "fixar o commit na instalacao",
+      "verified_at": null
+    },
+    {
+      "id": "impeccable",
+      "name": "Impeccable",
+      "kind": "art_direction",
+      "status": "default_with_review",
+      "cost": "free",
+      "license": "Apache-2.0",
+      "auth": "none",
+      "install": "ver aisef-tooling (origem fixada)",
+      "endpoint": null,
+      "data_flow": "local",
+      "delivers": "critique, audit, polish, typeset, layout",
+      "risk": "um arquivo de referencia manda pular prompts de permissao: o AISEF nunca segue isso e o gateway continua valendo",
+      "source": "https://github.com/pbakaus/impeccable",
+      "pinned": "fixar o commit",
+      "verified_at": null
+    },
+    {
+      "id": "21st-mcp",
+      "name": "21st MCP (antigo Magic MCP)",
+      "kind": "component_registry",
+      "status": "optional",
+      "cost": "chave gerada em 21st.dev/mcp",
+      "license": "proprietario",
+      "auth": "x-api-key",
+      "install": "npx @21st-dev/cli@latest init --client claude",
+      "endpoint": "https://21st.dev/api/mcp",
+      "data_flow": "consultas e prompts vao ao 21st.dev",
+      "delivers": "componentes React/Tailwind gerados ou buscados",
+      "risk": "injeta codigo de terceiros; revise o diff",
+      "source": "https://github.com/21st-dev/magic-mcp",
+      "pinned": "servico",
+      "verified_at": null
+    }
+  ],
+  "vetoed": [
+    {
+      "id": "scrapers-galerias",
+      "what": "scrapers de Dribbble, Awwwards, Godly e afins (Apify e similares)",
+      "reason": "violam os termos de uso das galerias"
+    },
+    {
+      "id": "mobbin-refero-comunitarios",
+      "what": "MCPs comunitarios de Mobbin e Refero",
+      "reason": "usam endpoints internos, quebram e podem vazar credenciais; use os oficiais"
+    },
+    {
+      "id": "design-inspiration-mcp-server",
+      "what": "design-inspiration-mcp-server (busca via Google/Serper)",
+      "reason": "so devolve links de busca, sem acervo curado; baixa maturidade"
+    }
+  ]
+}

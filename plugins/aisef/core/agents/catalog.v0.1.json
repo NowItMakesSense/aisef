@@ -544,6 +544,35 @@
       "prompt": "prompts/ui-verifier.md"
     },
     {
+      "id": "design-critic",
+      "name": "Critico de design",
+      "kind": "evaluator",
+      "group": "quality",
+      "activation": "always",
+      "tier": "extended",
+      "level": 4,
+      "task_types": [
+        "review"
+      ],
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "resources": [
+        "repo_code"
+      ],
+      "git_operations": [
+        "status_log_diff"
+      ],
+      "responsibilities": [
+        "Julgar a estetica de toda entrega de UI contra a referencia, o esboco escolhido e a direcao do usuario, com nota por eixo e evidencia, antes de a previa ir ao usuario"
+      ],
+      "description": "Critico de design do AISEF: julga a estetica da tela (fidelidade a referencia e ao esboco, hierarquia, ritmo, tipografia, cor, consistencia, cara de template) com nota por eixo e captura. Toda tarefa de UI; so relata.",
+      "prompt": "prompts/design-critic.md"
+    },
+    {
       "id": "architecture-reviewer",
       "name": "Revisor de arquitetura",
       "kind": "evaluator",
@@ -909,9 +938,10 @@
         "commit"
       ],
       "responsibilities": [
-        "Manter README, docs e mapas de codigo em dia com o que foi entregue"
+        "Manter README, docs e mapas de codigo em dia com o que foi entregue",
+        "Modo github: README, CONTRIBUTING e docs/ com indice, comandos que rodam, Mermaid e links relativos conferidos (md_links.py)"
       ],
-      "description": "Documentador do AISEF: atualiza README, docs e mapas de codigo a partir do que foi entregue.",
+      "description": "Documentador do AISEF: atualiza README, docs e mapas de codigo a partir do que foi entregue; no modo github, deixa o repositorio pronto para quem chega.",
       "prompt": "prompts/doc-updater.md",
       "source": "ECC agents/doc-updater.md"
     },

@@ -81,5 +81,34 @@ outro = os.path.join(work, "sem-aisef")
 os.makedirs(outro)
 check("pasta sem worktree nem AISEF: aisef_root devolve ela mesma", aisef_git.aisef_root(outro) == outro)
 
+print("--- worktree de feature com .aisef proprio: o pedido nasceu nele e e decidido nele")
+draft = {
+    "schema_version": "0.1.0", "request_id": "APR-WT-1", "request_type": "git_operation", "status": "pending",
+    "title": "Operacao Git commit", "summary": "Commitar a fatia na branch feat/x.",
+    "requested_by": {"type": "orchestrator", "id": "orchestrator"}, "project_id": "PRJ-WT", "feature_id": "FEAT-1", "task_id": "T-1",
+    "created_at": ap.now_iso(), "expires_at": ap.iso_in(minutes=30),
+    "operation": {"environment": "dev", "resource_class": "git", "operation": "git commit -m x", "destructive": False,
+                  "sensitive_content_shown": False},
+    "git": {"operation": "commit", "branch": "feat/x", "covers_only_this_operation": True},
+    "presented": {"impact": "Remove a branch feat/x", "rollback_plan": "Recriar a branch", "justification": "Ja integrada",
+                  "diff_ref": "git log main..feat/x (vazio)", "evidence_ids": []},
+    "risk": {"level": "low", "items": []}, "blocks": {"blocked_task_ids": [], "independent_work_continues": True},
+    "policy_version": "0.1.0",
+}
+dpath = os.path.join(work, "apr-wt-1.json")
+ap.write_json(dpath, draft)
+ap.request(wt, dpath)
+cli = os.path.join(HERE, "aisef_project.py")
+r = subprocess.run([sys.executable, cli, "decide", "--project", wt, "--request", "APR-WT-1", "--choice", "approve"],
+                   capture_output=True, text=True)
+own = json.load(open(os.path.join(wt, ".aisef", "approvals", "APR-WT-1.json"), encoding="utf-8"))
+check("decide acha o pedido no .aisef do worktree e avisa", r.returncode == 0 and "approved" in r.stdout and "decidido la" in r.stderr
+      and own["status"] == "approved", r.stdout + r.stderr)
+check("o principal nao ganhou copia do pedido", not os.path.exists(os.path.join(main, ".aisef", "approvals", "APR-WT-1.json")))
+r = subprocess.run([sys.executable, cli, "decide", "--project", wt, "--request", "APR-NAO-EXISTE", "--choice", "approve"],
+                   capture_output=True, text=True)
+check("pedido inexistente: erro curto com a pasta, sem traceback", r.returncode != 0 and "nao existe em" in r.stderr
+      and "Traceback" not in r.stderr, r.stderr)
+
 print("\n%d testes, %d falhas" % (total, fails))
 sys.exit(1 if fails else 0)

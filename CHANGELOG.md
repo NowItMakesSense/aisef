@@ -1,6 +1,119 @@
 # Changelog
 
-## Não lançado
+## 0.20.0 (não publicada)
+
+O piloto da 0.19 passou em todos os portões e a tela continuou feia. A 0.20 põe o gosto do usuário no começo do processo e alguém para julgar a estética antes dele.
+
+### Referências visuais (R-01, R-03)
+- Catálogo de fontes em `core/design-sources.v0.1.json`, com custo, autenticação, fluxo de dados, risco e origem de cada uma.
+  - Padrão grátis: captura própria, Playwright MCP, MCP do shadcn com registries, `frontend-design` e Taste.
+  - A verificar: Lazyweb.
+  - Opcionais pagas: Refero, Mobbin e Figma.
+  - Vetados, com motivo: scrapers de galerias e MCPs comunitários.
+- `core/ui_reference.py` captura uma referência por URL ou print, em 375, 768 e 1440 px, com hash. Site de terceiro só com `--allow-remote`.
+
+### O gosto do usuário entra no processo (R-04, R-05, R-06)
+- A aisef-design entrevista antes de propor tokens: referências, antirreferências, adjetivos, densidade, temas, marca, público e voz. Cada opção proposta se justifica pelas respostas.
+- O Grill ganha o ramo "interface" em toda feature com UI, inclusive no lean. O check avisa `DESIGN-PAGE-REF-MISSING` quando uma tela `page` fica sem referência.
+- Esboço antes do código em `page` e `recreate`:
+  - `core/ui_moodboard.py` monta a prancha com as referências, os tokens aplicados (espécime em cada tema) e de 2 a 3 variantes;
+  - o usuário escolhe pelo pedido novo `ui_sketch`, e a escolha chega ao executor em `mandatory.ui.sketch`;
+  - sem escolha, o check acusa `UI-SKETCH-MISSING`.
+
+### Tokens 0.2 e um design_check que enxerga (R-07, R-08)
+- Os tokens 0.2 exigem `direction`, `themes` (papéis por tema), `layout`, `icons`, `fonts` e `stack`. Os 0.1 continuam valendo, com o aviso `DESIGN-TOKENS-V1`. O pacote de contexto leva os valores, não só os nomes.
+- Com tokens 0.2, o `design_check` vê `hsl()`, `oklch()`, cores nomeadas, a paleta do Tailwind, tamanho de fonte, espaço, raio e sombra fora da escala, `var()` sem definição e fonte de reserva não declarada.
+- Comandos novos no `design_check`: `contrast` e `fonts`. Regras novas: `DESIGN-CONTRAST` e `DESIGN-FONT-NOT-LOADED` no check, e `UI-CONTRAST` na sonda (contraste do texto renderizado).
+
+### Alguém julga a estética (R-09, R-10, R-11, R-12, R-15)
+- Agente novo `design-critic`: dá nota de 1 a 5 em sete eixos, com captura. O `next` só leva a prévia ao usuário com o APPROVE ou o WARNING dele; com BLOCK, a fatia volta ao executor. O check acusa `UI-CRITIQUE-MISSING`.
+- A prévia mostra a referência ao lado do depois, o esboço escolhido e o parecer do crítico, e pergunta: está bonita (nota de 1 a 5), parece com a referência, o que mudaria. Ficam registrados com `decide --rating --aspects`.
+- O gosto acumulado (propostas fora dos tokens, aspectos repetidos, nota baixa) faz o `next` propor a revisão dos tokens (`design_review_due`).
+- Slop visual pela tela renderizada: a sonda coleta sinais de template e o `slop_report` os soma. Com tokens, a checagem no aceite fica ligada por padrão.
+- A Taste entra em tela de app só no esboço (revisão da ADR 0035).
+
+### Verificado na prática e no piloto (R-02, H-04)
+- **Playwright MCP:** fixado em `@playwright/mcp@0.0.86`, porque a tag `latest` resolvia para uma build alpha. Precisa de `--output-dir`, senão grava as capturas dentro do repositório.
+- **MCP do shadcn:** fixado em `shadcn@4.23.0`. Entrega código, não imagens.
+- **Lazyweb:** virou opcional com conta. Exige cadastro e token, registra as consultas e não publica a licença das telas. O endpoint sem conta não dá acesso a telas.
+- **Captura de referência:** agora rola a página e espera as animações de entrada. Sites com animação saíam com o topo vazio ou borrado.
+- **Prévia, arquivo binário novo:** fonte e imagem aparecem como "binário", sem contagem de linhas.
+- **Prévia, referência candidata:** a proposta pelo agente aparece como candidata, nunca como escolha do usuário.
+- **Módulos acima de 500 linhas:** `aisef_next`, `aisef_sessions`, `build_panel`, `panel_live` e `gateway` foram divididos sem mudar o comportamento. Um teste novo falha se algum módulo do núcleo passar do limite.
+
+### Lições do redesenho do painel do HireMe (H-04)
+- A aisef-design busca referências pelo **tipo de tela** (fila de aprovação, triagem, revisão de sugestões com diff), não por marcas bonitas. A primeira rodada do piloto usou sites genéricos, e o usuário recusou o layout.
+- A aisef-feature não dispensa o esboço num redesenho de página, nem quando o usuário pede para seguir até o fim. A escolha cabe numa pergunta com prévia de cada variante.
+- **Captura de referência:** um timeout no meio da captura deixava captura órfã, sem manifesto, e um traceback. Agora limpa o que capturou pela metade e explica o que aconteceu.
+- **`decide` num worktree de feature:** o `ui_preview` e o `ui_moodboard` criam o pedido no `.aisef` do próprio worktree, mas o `decide` ia sempre ao `.aisef` do repositório principal (L-02a), não achava o pedido e saía com traceback. Agora, quando o pedido só existe no worktree, ele é decidido lá, com aviso. Pedido inexistente dá um erro curto com a pasta procurada.
+- **Bordas no tema claro:** o crítico achou bordas de controles que sumiam no tema claro, e a sonda não mede isso. Fica a lição: falta uma checagem de contraste de borda e de controle (3:1).
+
+### Nenhuma UI escapa (R-13, R-14)
+- Arquivo de interface sai do caminho rápido: a triagem dá `lean`, e o `quick` recusa.
+- Tarefa de UI nova (`ui_gates: "0.20"`) sem `ui_behavior` é erro. Fatia de UI em andamento sem design aprovado também é erro.
+- Consistência entre telas:
+  - prancha da feature;
+  - a tela aprovada vira a base da rota, e outra fatia na mesma rota mostra essa base;
+  - `DESIGN-COMPONENT-DUPLICATE` para componente novo que já existe.
+- ADRs 0039, 0040, 0041 e 0042.
+
+## 0.19.0 (não publicada)
+
+### Prévia obrigatória da UI, aprovada pelo usuário (P-03, P-04, P-05)
+- Toda fatia de UI com `ui_behavior` termina com uma prévia em `.aisef/reports/ui/<T>/preview/index.html`, offline: antes × depois por rota em 375, 768 e 1440 px, pior caso, arquivos mudados com linhas, resumo da sonda e propostas fora dos tokens.
+- O "antes" é capturado na fase "entender" (`ui_probe.py snapshot`); rota que ainda não existe aparece como "tela nova".
+- Só o usuário aprova: pedido novo `ui_preview` no Approval Center. Pedir mudança exige comentário, volta a fatia para `in_progress` com tentativa nova e leva o comentário ao próximo pacote (`mandatory.ui.feedback`). A nova prévia mostra a anterior.
+- Check: `UI-PREVIEW-MISSING` e `UI-PREVIEW-UNAPPROVED` (sem aprovação, aprovação de outra prévia, ou captura ou código mudados depois). Fatia já concluída sem prévia não é cobrada.
+- O `next` para na prévia (ação `ui_preview`), também no modo contínuo. O painel liga a prévia na gaveta da fatia e diz quando ela espera você.
+- ADR 0038.
+
+### Receita de UI por fase (P-02, P-06)
+- `core/design-skills.v0.2.json`: cada modo tem fases em ordem (entender, esboçar, construir, estressar, refinar, provar), com skill, comando, arquivo de referência, regra mínima, portão e evidência. Modos combinados se juntam sem repetir fase; fatia sem modo recebe a receita mínima.
+- O pacote traz `mandatory.ui.recipe` e `mandatory.ui.precedence` (tokens, piso de qualidade e sonda, skill do modo, apoio). O relatório registra as fases em `ui_recipe`; fase faltando ou pulada sem motivo dá o aviso `UI-RECIPE-SKIPPED`.
+- Sugestão de modo (`aisef_ui.suggest_modes`), sempre confirmada; título de segurança com cara de tela vira pergunta.
+- ADR 0037.
+
+### Piloto no HireMe (P-07)
+- A prévia lista só os arquivos do escopo da tarefa (`scope.paths_allowed`): outro trabalho sem commit na mesma pasta ficava misturado no diff.
+- Refazer a prévia na mesma tentativa cria um pedido novo (`UIP-<T>-<n>-r2`) e marca o pendente anterior como `superseded`; antes o id colidia.
+
+### Sonda de UI (P-01)
+- Clique que leva a outra página não derruba mais a execução: conta como ação, o destino vai para `navigations` no relatório e a rota é recarregada.
+
+## 0.18.0 (2026-12-02)
+
+### Painel: "Equipe de agentes" refeita (V-04)
+- A tela responde se cada agente trabalhou bem, e não só quanto trabalhou:
+  - faixa de números no mesmo formato da tela Agora: quantos agentes trabalharam, quantos estão parados, execuções repetidas na mesma fatia e reprovações dadas; o agente de maior custo aparece no subtítulo da tabela;
+  - **tabela comparável**, agrupada por fase (constroem, revisam, validam, fora da equipe), ordenável por qualquer coluna pelo mouse ou pelo teclado: fatias, aprovadas de primeira, reprovações, custo, parte do total, modelo e esforço. No celular fica com as três métricas principais;
+  - **gaveta por agente**: responsabilidade, modelo, ferramentas, ativação, reprovações recebidas e dadas, retrabalho, custo, skills que carregou, fatias que executou e lições que citam o papel. O foco volta ao agente ao fechar;
+  - **parados com o motivo**: contrato não ativado, stack que o projeto não usa, ativo sem tarefa.
+- Dados novos, opcionais no `panel-data` (o painel antigo continua abrindo): `agents[].quality`, `profile`, `skills_used` e `idle_reason`, calculados em `core/panel_team.py`. Reprovação é `BLOCK` do revisor, critério obrigatório `not_met` do validador ou execução que falhou.
+- O hook de auditoria passa a registrar o uso da ferramenta Skill (só o nome e o agente, fora do log assinado) em `.aisef/runtime/skills.jsonl`.
+- Escolhida entre duas direções em protótipo com os dados do HireMe. A sonda de UI passou na tela sem achado depois de duas correções: o nome da tela cortado no topo em 768 px e uma regra antiga do painel que escondia a 3ª a 5ª coluna de toda tabela no celular.
+- Testes em `core/test_panel_team.py` (28).
+
+### Skills externas dos modos instaladas e fixadas (V-01)
+- Origem conferida, código lido e commit fixado: GSAP (`greensock/gsap-skills`, `aed9cfd`, só texto), unslop (`theclaymethod/unslop`, `0f4a07f`) e img2threejs (`img2threejs/img2threejs`, `0c0c49b`; a integração opcional de visão de personagens baixa modelos MediaPipe quando usada). A `aisef-tooling` traz as três com o risco de cada uma, e o `design-skills.v0.1.json`, as origens.
+- O `doctor` avisa, em projeto com autoridade de design, as skills dos modos que faltam.
+- A `aisef-unslop` passa a ler os scanners do unslop pelo JSON que eles devolvem: frases por linha (`banned_phrase_scan`) e hábitos do documento (`structure_scan`). Os outros scripts dele (rede, git) nunca rodam daqui.
+
+### Atlas do projeto: o contexto inteiro num HTML (N-02)
+- **`core/build_atlas.py`** gera, sem modelo e sem rede, um HTML único (`docs/atlas/index.html` por padrão, ou `.aisef/atlas/` para não versionar) com:
+  - visão: discovery, arquitetura adotada e ADRs;
+  - por feature: o que faz para o usuário, requisitos, histórias, regras, critérios, fatias com estado e os arquivos que cada uma tocou, desenho técnico (componentes, dados, ameaças) e riscos;
+  - domínio (`.aisef/domain/*.md`) e mapa do código (pasta → features que a criaram ou mudaram);
+  - busca e índice no próprio HTML, impressão tratada, tema claro e escuro.
+- "O que faz para o usuário" vem de uma nota curta por feature, escrita pelo `doc-updater` (modo atlas). Sem nota, entra o objetivo do contrato. A nota guarda o hash dos arquivos da feature; se o código muda depois, ela sai marcada para refazer, e `build_atlas.py notes` lista o que falta.
+- Segredos passam pela máscara do painel, aplicada no texto de origem; o log bruto não entra.
+- Skill nova `aisef-atlas` (notas que faltam, depois o build). O atlas do HireMe passou na sonda de UI sem achado, depois de três correções que ela apontou (rolagem suave atrasando o foco, URL longa estourando 320 px, links pequenos no mapa do código).
+- Testes em `core/test_atlas.py` (26).
+
+### Documentação para o GitHub: modo github do `doc-updater` (N-01)
+- O `doc-updater` ganha o modo github: README com o que é, instalação e uso que ele roda antes de escrever, configuração e licença; CONTRIBUTING; `docs/` com índice; Mermaid no lugar de imagem quando der; links relativos; nada de badge que não se verifica.
+- **`core/md_links.py`** (novo, sem rede): confere links relativos, pastas e âncoras do Markdown pelo slug do GitHub (acentos, títulos repetidos com `-1`, `id` explícito), em links inline, de referência e em `<a>`/`<img>`. Acusa também link para fora do repositório. Ignora código e links externos. É a prova determinística do modo, junto da checagem de texto da `aisef-unslop`.
+- O orquestrador sabe pedir "documentar no GitHub" como tarefa de manutenção ou de fechamento de feature.
+- Os 283 arquivos Markdown do próprio AISEF passam sem link quebrado. Testes em `core/test_docs_links.py` (22).
 
 ### Skill `aisef-unslop`: o projeto está com cara de IA? (V-03)
 - Checagem determinística, sem modelo, em três frentes:
@@ -19,13 +132,13 @@
 
   | Modo | Skill |
   |---|---|
-  | `component` (botão, card, tabela, formulário) | Taste (`design-taste-frontend`) |
+  | `component` (botão, card, tabela, formulário) | Impeccable (`typeset`, `layout`, `polish`, `audit`) |
   | `page` (tela inteira) | UI/UX Pro Max |
   | `recreate` (recriar um site ou imagem, reescrever componente ou página a pedido) | `emil-design-eng`, com `ui_design.reference` |
   | `motion` (animação) | GSAP (`gsap-core`) |
   | `3d` (imagem em modelo 3D) | `img2threejs`, com `ui_design.reference` |
 
-- A Taste deixa de ser só para site e landing page: entra no modo `component` de qualquer projeto, na trilha de telas de app. O `kind` dos tokens escolhe a trilha.
+- A Taste continua só em site e landing page (`kind` marketing_site ou mixed). A primeira versão da V-02 a punha no modo `component` de qualquer projeto; a comparação no mesmo componente do HireMe mostrou que ela troca a composição mesmo mantendo paleta e fonte, e a regra voltou antes do lançamento (ADR 0035, revisão).
 - `recreate` copia estrutura, ritmo e proporções, nunca logo, marca, texto ou imagem de terceiros.
 - Fonte única em `core/design-skills.v0.1.json`. O pacote diz se cada skill está instalada (pasta do projeto, `~/.claude/skills` ou plugin instalado).
 - Avisos novos no check: `DESIGN-SKILL-ABSENT` (a skill do modo não está instalada; a `aisef-tooling` sabe instalar) e `DESIGN-MODE-REF-MISSING` (`recreate` ou `3d` sem referência).

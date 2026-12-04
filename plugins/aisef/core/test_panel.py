@@ -312,7 +312,7 @@ if chrome:
         "governanca": ["Escopo de trabalho em dev para a T-003", "HS256", "Regressao nas rotas protegidas", "Linha das decisões", "Riscos abertos", "Pedidos decididos"],
         "governanca/decisoes": ["seguiu a recomendação"],
         "historico": ["concluida", "Origem dos dados", "hash ", 'class="day"', "eventos", "Quando o trabalho acontece", "Assinaturas Ed25519", "Âncora externa"],
-        "agentes": ["Agente Backend", "Agente Validador", "Mapa da equipe"],
+        "agentes": ["Agente Backend", "Agente Validador", "A equipe lado a lado", "agentes trabalharam", "De primeira"],
         "dependencias": [],
         "deps": [],  # tratado a parte: SVG do Mermaid (com internet) ou codigo de fallback (sem internet)
     }

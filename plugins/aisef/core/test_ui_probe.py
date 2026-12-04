@@ -72,6 +72,7 @@ else:
         ("dialog_bad", 1440, "UI-FOCUS-RETURN", "dialog_ok"),
         ("motion_bad", 1440, "UI-MOTION", "motion_ok"),
         ("overlap_bad", 1440, "UI-OVERLAP", "overlap_ok"),
+        ("contrast_bad", 1440, "UI-CONTRAST", "contrast_ok"),
     ]
     DRAG = [{"target": ".pills", "gesture": "drag", "expect": "scroll"}]
     with cdp.Browser() as b:
@@ -120,6 +121,14 @@ else:
         pr = run("drag_ok", 1440, inter=DRAG)
         check("arrastar implementado: a interacao passa e nao ha achado", pr.interactions and pr.interactions[0]["ok"] and not pr.findings,
               (pr.interactions, [f["message"] for f in pr.findings]))
+
+        pr = run("navigate", 1440)
+        dests = sorted(n["navigates_to"].rsplit("/", 1)[-1] for n in pr.navigations)
+        check("P-01: clique que navega nao derruba a sonda; conta como acao e registra o destino",
+              "dead_ok.html" in dests and "reflow_ok.html" in dests and not [f for f in pr.findings if f["rule"] == "UI-DEAD"],
+              (dests, [(f["rule"], f["message"][:60]) for f in pr.findings]))
+        pr = run("navigate", 375)
+        check("P-01: tambem no celular (toque), sem UI-DEAD", len(pr.navigations) >= 2 and not [f for f in pr.findings if f["rule"] == "UI-DEAD"], pr.navigations)
 
         pr = run("clipped_bad", 1440)
         f = pr.findings[0]

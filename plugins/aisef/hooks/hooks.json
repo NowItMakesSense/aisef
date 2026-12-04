@@ -57,7 +57,7 @@
         ]
       },
       {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit|mcp__.*",
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Skill|mcp__.*",
         "hooks": [
           {
             "type": "command",

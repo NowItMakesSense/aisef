@@ -1,0 +1,404 @@
+{
+  "$comment": "AISEF V-02 (0.18), receitas P-02 (0.19): modo de design da fatia de UI -> skill que o frontend (ou o implementer) carrega pela ferramenta Skill. Fonte unica: o pacote de contexto (aisef_context) entrega so a skill do modo, o check avisa skill ausente e a aisef-tooling sabe o que instalar. A autoridade de design (.aisef/design/tokens.json) manda em todos os modos: a skill propoe, os tokens decidem. Desde a 0.19 cada modo tem uma receita: fases em ordem (entender, esbocar, construir, estressar, refinar, provar), cada uma com skill (ou null), comando, arquivo de referencia da skill, regra minima sem ela, portao para passar e evidencia. Depois de provar vem a previa para aprovacao do usuario (ADR 0038). 0.20 (R-06, R-09): esboco obrigatorio em page e recreate, opcional em component; Taste tambem em telas de app; frontend-design como apoio na construcao.",
+  "version": "0.3.0",
+  "modes": {
+    "component": {
+      "label": "componente (botao, card, tabela, formulario)",
+      "skill": "impeccable",
+      "source": "Impeccable (pbakaus/impeccable), plugin instalado pela aisef-tooling",
+      "support": [
+        "ui-ux-pro-max"
+      ],
+      "use": [
+        "Carregue o Impeccable pela ferramenta Skill: tela de app e modo Operate (consistencia e o que o usuario ja conhece valem mais que expressao) e refinamento preserva a identidade do projeto.",
+        "Componente novo so depois de conferir o inventario dos tokens (components): reuse antes de criar. Use typeset, layout e polish dentro dos tokens e feche com o audit.",
+        "Taste (design-taste-frontend) so em kind marketing_site ou mixed: ela define direcao de arte propria e, mesmo mantendo paleta e fonte, troca a composicao."
+      ],
+      "evidence": [
+        "design_check scan sem violacao",
+        "sonda de UI limpa nas rotas do componente"
+      ],
+      "recipe": [
+        {
+          "phase": "understand",
+          "skill": null,
+          "command": "python -I <CORE>/ui_probe.py snapshot --project . --task <T>",
+          "reference": null,
+          "rule": "inventario de componentes dos tokens: reuse antes de criar; capture o antes",
+          "gate": "antes capturado e componente existente conferido",
+          "evidence": ".aisef/reports/ui/<T>/before/"
+        },
+        {
+          "phase": "sketch",
+          "skill": "impeccable",
+          "command": "python -I <CORE>/ui_moodboard.py build --project . --task <T>",
+          "reference": "reference/layout.md",
+          "rule": "de 2 a 3 variantes estaticas (HTML com os tokens) em .aisef/reports/ui/<T>/sketch/variants/<nome>.html, ao lado das referencias; o usuario escolhe uma (ui_moodboard.py request) antes de construir",
+          "gate": "usuario escolheu uma variante",
+          "evidence": ".aisef/reports/ui/<T>/sketch/decision.json",
+          "optional": true
+        },
+        {
+          "phase": "build",
+          "skill": "frontend-design",
+          "command": "python -I <CORE>/ui_probe.py run --project . --task <T> --base <url> --widths 375,768,1440 --no-zoom",
+          "reference": null,
+          "rule": "codigo dentro dos tokens; estados do componente (vazio, carregando, erro, desabilitado); sonda rapida a cada iteracao do layout",
+          "gate": "sonda rapida sem achado high",
+          "evidence": "capturas da sonda rapida"
+        },
+        {
+          "phase": "stress",
+          "skill": "break-ui",
+          "command": "break-ui",
+          "reference": null,
+          "rule": "pior caso minimo: texto de 80 caracteres; sequencia sem espaco (hash, URL, e-mail); 0, 1 e 100 itens; numero enorme; campo ausente",
+          "gate": "nada estoura, corta sem caminho ou some com o pior caso",
+          "evidence": "capturas do pior caso em .aisef/reports/ui/<T>/stress/"
+        },
+        {
+          "phase": "refine",
+          "skill": "impeccable",
+          "command": "typeset, polish",
+          "reference": "reference/typeset.md",
+          "rule": "hierarquia de texto e acabamento dentro dos tokens",
+          "gate": "nenhum ajuste fora dos tokens sem proposta",
+          "evidence": "diff do refinamento"
+        },
+        {
+          "phase": "prove",
+          "skill": "impeccable",
+          "command": "audit",
+          "reference": "reference/audit.md",
+          "rule": "sonda completa sem achado medium ou pior; design_check scan limpo",
+          "gate": "sonda completa sem achado medium ou pior",
+          "evidence": ".aisef/reports/ui/<T>/probe/report.json"
+        }
+      ]
+    },
+    "page": {
+      "label": "pagina ou tela inteira (layout, hierarquia, fluxo)",
+      "skill": "ui-ux-pro-max",
+      "source": "UI/UX Pro Max (nextlevelbuilder/ui-ux-pro-max-skill)",
+      "support": [
+        "impeccable"
+      ],
+      "use": [
+        "Consulte a UI/UX Pro Max para o padrao de UX da tela (por stack e setor): hierarquia, navegacao, estados vazios, formularios.",
+        "Layout e tipografia conferidos com o layout e o typeset do Impeccable, dentro dos tokens; direcao de arte pela Taste: em marketing_site ou mixed na tela toda; em tela de app (product_app, dashboard) so no esboco, no modo de telas de app dela, e a variante escolhida pelo usuario manda.",
+        "Uma acao principal por tela, visivel sem rolar no celular."
+      ],
+      "evidence": [
+        "capturas por largura da sonda",
+        "estados declarados (vazio, carregando, erro) cobertos"
+      ],
+      "recipe": [
+        {
+          "phase": "understand",
+          "skill": "ui-ux-pro-max",
+          "command": "padrao de UX do setor e da stack",
+          "reference": null,
+          "rule": "hierarquia, navegacao e estados vazios conhecidos antes de desenhar; capture o antes (python -I <CORE>/ui_probe.py snapshot --project . --task <T>)",
+          "gate": "padrao escolhido e antes capturado",
+          "evidence": ".aisef/reports/ui/<T>/before/"
+        },
+        {
+          "phase": "sketch",
+          "skill": "design-taste-frontend",
+          "command": "python -I <CORE>/ui_moodboard.py build --project . --task <T>",
+          "reference": null,
+          "rule": "de 2 a 3 variantes estaticas (HTML com os tokens) em .aisef/reports/ui/<T>/sketch/variants/<nome>.html, ao lado das referencias; o usuario escolhe uma (ui_moodboard.py request) antes de construir",
+          "gate": "usuario escolheu uma variante",
+          "evidence": ".aisef/reports/ui/<T>/sketch/decision.json"
+        },
+        {
+          "phase": "build",
+          "skill": "frontend-design",
+          "command": "python -I <CORE>/ui_probe.py run --project . --task <T> --base <url> --widths 375,768,1440 --no-zoom",
+          "reference": null,
+          "rule": "codigo dentro dos tokens; uma acao principal por tela, visivel sem rolar no celular; sonda rapida a cada iteracao do layout",
+          "gate": "sonda rapida sem achado high",
+          "evidence": "capturas da sonda rapida"
+        },
+        {
+          "phase": "stress",
+          "skill": "break-ui",
+          "command": "break-ui",
+          "reference": null,
+          "rule": "pior caso minimo: texto de 80 caracteres; sequencia sem espaco (hash, URL, e-mail); 0, 1 e 100 itens; numero enorme; campo ausente",
+          "gate": "nada estoura, corta sem caminho ou some com o pior caso",
+          "evidence": "capturas do pior caso em .aisef/reports/ui/<T>/stress/"
+        },
+        {
+          "phase": "refine",
+          "skill": "impeccable",
+          "command": "layout, polish",
+          "reference": "reference/layout.md",
+          "rule": "layout e acabamento dentro dos tokens; emil-design-eng nos detalhes",
+          "gate": "nenhum ajuste fora dos tokens sem proposta",
+          "evidence": "diff do refinamento"
+        },
+        {
+          "phase": "prove",
+          "skill": "impeccable",
+          "command": "audit",
+          "reference": "reference/audit.md",
+          "rule": "sonda completa sem achado medium ou pior; design_check scan limpo",
+          "gate": "sonda completa sem achado medium ou pior",
+          "evidence": ".aisef/reports/ui/<T>/probe/report.json"
+        }
+      ]
+    },
+    "recreate": {
+      "label": "recriar o design de um site ou imagem, ou reescrever componente/pagina a pedido",
+      "skill": "emil-design-eng",
+      "source": "Emil Kowalski (emil-design-eng), em ~/.claude/skills",
+      "support": [
+        "impeccable"
+      ],
+      "requires": [
+        "reference"
+      ],
+      "use": [
+        "A referencia (URL ou imagem) esta em ui_design.reference: capture-a antes de comecar e compare no fim, lado a lado.",
+        "Copie estrutura, ritmo, proporcoes e linguagem visual; NUNCA logo, marca, texto, imagem ou ilustracao de terceiros. Recriar o produto de outra empresa como se fosse ele nao e aceito.",
+        "Valores visuais continuam saindo dos tokens: o que a referencia pede fora deles vira proposta de mudanca de design (decisao do usuario)."
+      ],
+      "evidence": [
+        "captura da referencia ao lado da tela entregue",
+        "sonda de UI limpa"
+      ],
+      "recipe": [
+        {
+          "phase": "understand",
+          "skill": "emil-design-eng",
+          "command": "o que faz a referencia funcionar",
+          "reference": null,
+          "rule": "capture a referencia e o antes (python -I <CORE>/ui_probe.py snapshot --project . --task <T>); anote estrutura, ritmo e proporcao",
+          "gate": "referencia e antes capturados",
+          "evidence": ".aisef/reports/ui/<T>/before/ e a captura da referencia"
+        },
+        {
+          "phase": "sketch",
+          "skill": "design-taste-frontend",
+          "command": "python -I <CORE>/ui_moodboard.py build --project . --task <T>",
+          "reference": null,
+          "rule": "de 2 a 3 variantes estaticas (HTML com os tokens) em .aisef/reports/ui/<T>/sketch/variants/<nome>.html, ao lado das referencias; o usuario escolhe uma (ui_moodboard.py request) antes de construir",
+          "gate": "usuario escolheu uma variante",
+          "evidence": ".aisef/reports/ui/<T>/sketch/decision.json"
+        },
+        {
+          "phase": "build",
+          "skill": "frontend-design",
+          "command": "python -I <CORE>/ui_probe.py run --project . --task <T> --base <url> --widths 375,768,1440 --no-zoom",
+          "reference": null,
+          "rule": "codigo dentro dos tokens; sem logo, marca, texto ou imagem de terceiros; sonda rapida a cada iteracao do layout",
+          "gate": "sonda rapida sem achado high",
+          "evidence": "capturas da sonda rapida"
+        },
+        {
+          "phase": "stress",
+          "skill": "break-ui",
+          "command": "break-ui",
+          "reference": null,
+          "rule": "pior caso minimo: texto de 80 caracteres; sequencia sem espaco (hash, URL, e-mail); 0, 1 e 100 itens; numero enorme; campo ausente",
+          "gate": "nada estoura, corta sem caminho ou some com o pior caso",
+          "evidence": "capturas do pior caso em .aisef/reports/ui/<T>/stress/"
+        },
+        {
+          "phase": "refine",
+          "skill": "emil-design-eng",
+          "command": "comparar com a referencia",
+          "reference": null,
+          "rule": "detalhes contra a referencia, dentro dos tokens; o que pede valor fora vira proposta",
+          "gate": "diferencas restantes justificadas",
+          "evidence": "referencia e tela lado a lado"
+        },
+        {
+          "phase": "prove",
+          "skill": "impeccable",
+          "command": "audit",
+          "reference": "reference/audit.md",
+          "rule": "sonda completa e referencia lado a lado sem achado medium ou pior; design_check scan limpo",
+          "gate": "sonda completa sem achado medium ou pior",
+          "evidence": ".aisef/reports/ui/<T>/probe/report.json"
+        }
+      ]
+    },
+    "motion": {
+      "label": "animacao e transicao",
+      "skill": "gsap-core",
+      "source": "GSAP oficial (greensock/gsap-skills, commit aed9cfd): /plugin marketplace add greensock/gsap-skills, ou as pastas skills/gsap-* em ~/.claude/skills",
+      "support": [
+        "animate",
+        "animation-performance"
+      ],
+      "use": [
+        "Decida primeiro se deve animar (skill animate); depois implemente com GSAP (gsap-core, gsap-timeline, gsap-scrolltrigger) quando o projeto usa ou pode usar GSAP, ou com CSS e WAAPI quando nao pode ter dependencia.",
+        "So transform e opacity; respeite prefers-reduced-motion (a sonda acusa UI-MOTION); nada de scroll-linked se os tokens dizem scroll_linked false.",
+        "Nivel de movimento dos tokens (motion.level) manda."
+      ],
+      "evidence": [
+        "sonda sem UI-MOTION",
+        "animacao interrompivel e sem travar a interacao"
+      ],
+      "recipe": [
+        {
+          "phase": "understand",
+          "skill": "animate",
+          "command": "deve animar? para que?",
+          "reference": null,
+          "rule": "so anima o que tem proposito; motion.level dos tokens manda",
+          "gate": "proposito escrito por animacao",
+          "evidence": "lista de animacoes com o proposito"
+        },
+        {
+          "phase": "build",
+          "skill": "gsap-core",
+          "command": "python -I <CORE>/ui_probe.py run --project . --task <T> --base <url> --widths 375,768,1440 --no-zoom",
+          "reference": null,
+          "rule": "GSAP ou CSS, so transform e opacity; prefers-reduced-motion respeitado",
+          "gate": "sonda rapida sem UI-MOTION",
+          "evidence": "capturas da sonda rapida"
+        },
+        {
+          "phase": "stress",
+          "skill": "animation-performance",
+          "command": "conferir o orcamento de quadro",
+          "reference": null,
+          "rule": "nada anima layout; sem travar a interacao; interrompivel",
+          "gate": "sem queda de quadro nas animacoes",
+          "evidence": "medicao ou justificativa por animacao"
+        },
+        {
+          "phase": "refine",
+          "skill": "review-animations",
+          "command": "revisar curva, duracao e saida",
+          "reference": null,
+          "rule": "curva e duracao coerentes com motion dos tokens",
+          "gate": "sem achado da revisao",
+          "evidence": "notas da revisao"
+        },
+        {
+          "phase": "prove",
+          "skill": "impeccable",
+          "command": "audit",
+          "reference": "reference/audit.md",
+          "rule": "sonda completa (inclui UI-MOTION) sem achado medium ou pior; design_check scan limpo",
+          "gate": "sonda completa sem achado medium ou pior",
+          "evidence": ".aisef/reports/ui/<T>/probe/report.json"
+        }
+      ]
+    },
+    "3d": {
+      "label": "imagem transformada em modelo 3D (Three.js)",
+      "skill": "img2threejs",
+      "source": "img2threejs/img2threejs (commit 0c0c49b, Apache-2.0), em ~/.claude/skills/img2threejs. A integracao opcional de visao de personagens baixa modelos MediaPipe do Google quando usada",
+      "support": [
+        "gsap-core"
+      ],
+      "requires": [
+        "reference"
+      ],
+      "use": [
+        "A imagem de origem esta em ui_design.reference. Gere a fabrica THREE.Group pela skill e mantenha o codigo editavel.",
+        "Cena com alternativa estatica (imagem) para quem nao carrega WebGL e para prefers-reduced-motion.",
+        "Carregue o 3D sob demanda: a tela funciona antes de a cena chegar."
+      ],
+      "evidence": [
+        "a cena renderiza (captura)",
+        "alternativa estatica presente"
+      ],
+      "recipe": [
+        {
+          "phase": "understand",
+          "skill": "img2threejs",
+          "command": "especificacao da peca a partir da imagem",
+          "reference": null,
+          "rule": "especificacao escrita antes de gerar",
+          "gate": "especificacao aprovada pela fatia",
+          "evidence": "especificacao da peca"
+        },
+        {
+          "phase": "build",
+          "skill": "img2threejs",
+          "command": "geracao por etapas",
+          "reference": null,
+          "rule": "fabrica THREE.Group editavel; alternativa estatica",
+          "gate": "a cena renderiza",
+          "evidence": "captura da cena"
+        },
+        {
+          "phase": "stress",
+          "skill": null,
+          "command": null,
+          "reference": null,
+          "rule": "carga sob demanda; tela funciona sem WebGL e com prefers-reduced-motion",
+          "gate": "alternativa estatica aparece sem WebGL",
+          "evidence": "captura sem WebGL"
+        },
+        {
+          "phase": "prove",
+          "skill": "impeccable",
+          "command": "audit",
+          "reference": "reference/audit.md",
+          "rule": "sonda completa e captura da cena sem achado medium ou pior; design_check scan limpo",
+          "gate": "sonda completa sem achado medium ou pior",
+          "evidence": ".aisef/reports/ui/<T>/probe/report.json"
+        }
+      ]
+    }
+  },
+  "phases": [
+    "understand",
+    "sketch",
+    "build",
+    "stress",
+    "refine",
+    "prove"
+  ],
+  "precedence": [
+    "tokens de design (.aisef/design/tokens.json)",
+    "piso de qualidade (Impeccable craft-floor) e sonda de UI",
+    "skill do modo",
+    "skills de apoio"
+  ],
+  "minimal_recipe": [
+    {
+      "phase": "build",
+      "skill": null,
+      "command": "python -I <CORE>/ui_probe.py run --project . --task <T> --base <url> --widths 375,768,1440 --no-zoom",
+      "reference": null,
+      "rule": "codigo dentro dos tokens; estados declarados; sonda rapida a cada iteracao do layout",
+      "gate": "sonda rapida sem achado high",
+      "evidence": "capturas da sonda rapida"
+    },
+    {
+      "phase": "stress",
+      "skill": "break-ui",
+      "command": "break-ui",
+      "reference": null,
+      "rule": "pior caso minimo: texto de 80 caracteres; sequencia sem espaco (hash, URL, e-mail); 0, 1 e 100 itens; numero enorme; campo ausente",
+      "gate": "nada estoura, corta sem caminho ou some com o pior caso",
+      "evidence": "capturas do pior caso em .aisef/reports/ui/<T>/stress/"
+    },
+    {
+      "phase": "refine",
+      "skill": "impeccable",
+      "command": "polish",
+      "reference": "reference/polish.md",
+      "rule": "acabamento dentro dos tokens",
+      "gate": "nenhum ajuste fora dos tokens sem proposta",
+      "evidence": "diff do refinamento"
+    },
+    {
+      "phase": "prove",
+      "skill": "impeccable",
+      "command": "audit",
+      "reference": "reference/audit.md",
+      "rule": "sonda completa sem achado medium ou pior; design_check scan limpo",
+      "gate": "sonda completa sem achado medium ou pior",
+      "evidence": ".aisef/reports/ui/<T>/probe/report.json"
+    }
+  ]
+}

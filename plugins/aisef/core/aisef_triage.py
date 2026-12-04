@@ -78,6 +78,12 @@ def path_signals(paths):
     return reasons
 
 
+def ui_paths(paths):
+    """Caminhos com extensao de interface (as mesmas que o design_check varre); glob sem extensao nao conta."""
+    from design_check import UI_EXT
+    return [p for p in paths if p.replace("\\", "/").rstrip("*/").lower().endswith(UI_EXT)]
+
+
 def compute(paths=(), changes=(), files=None, lines=None, slices=1, risk="low"):
     """Caminho calculado e motivos, sem perfil."""
     unknown = sorted(set(changes) - CHANGE_KINDS)
@@ -96,6 +102,9 @@ def compute(paths=(), changes=(), files=None, lines=None, slices=1, risk="low"):
     if full:
         return "full", full
     changes = set(changes)
+    ui = ui_paths(paths)   # R-13 (0.20): arquivo de interface que nao e so texto nao vai pelo caminho rapido
+    if ui and changes != {"text"} and changes != {"typo"}:
+        return "lean", ["toca interface (%s): fatia de UI com sonda, critico e previa, mesmo pequena" % ", ".join(ui[:3])]
     if changes and changes <= QUICK_CHANGES and lines is not None and lines <= MAX_QUICK_LINES:
         return "quick", ["sem mudanca de comportamento (%s), ~%d linha(s) em %d arquivo(s)" % (
             ", ".join(sorted(changes)), lines, files)]

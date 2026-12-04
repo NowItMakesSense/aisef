@@ -173,7 +173,26 @@ def problems(project):
                          "`aisef_project.py settings --project . --apply`")
     except Exception as exc:
         found.append("nao foi possivel conferir o estado do AISEF (%s)" % exc)
+    design = design_skills_advice(project)
+    if design:
+        found.append(design)
     return found
+
+
+def design_skills_advice(project):
+    """V-01: projeto com interface (autoridade de design) e skill do roteamento de modos ausente."""
+    if not os.path.isfile(os.path.join(project, ".aisef", "design", "tokens.json")):
+        return None
+    try:
+        import aisef_ui
+        cat = aisef_ui.design_modes()
+        absent = sorted({"%s (%s)" % (d["skill"], m) for m, d in cat.items() if not aisef_ui.skill_installed(d["skill"], project)})
+    except Exception:
+        return None
+    if absent:
+        return ("skills dos modos de design ausentes: %s. A fatia com esse modo segue sem ela; instale pela aisef-tooling "
+                "(decisao do usuario)" % ", ".join(absent))
+    return None
 
 
 MAX_STATE = 1500

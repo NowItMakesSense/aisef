@@ -18,18 +18,20 @@ Legenda: `[x]` feito, `[~]` em andamento, `[ ]` a fazer, `[u]` depende do usuár
 | 1 | V-05 | `ui_probe`: sonda de responsividade e usabilidade num navegador real, com capturas | `[x]` |
 | 2 | V-06 | Frontend: processo obrigatório de responsividade, conteúdo alcançável e interação | `[x]` |
 | 3 | V-07 | Agente `ui-verifier`: confere toda entrega de UI com provas, e sem ele a fatia não fecha | `[x]` |
-| 4 | V-01 | Instalar e fixar as skills externas (GSAP, img2threejs, unslop) | `[u]` |
+| 4 | V-01 | Instalar e fixar as skills externas (GSAP, img2threejs, unslop) | `[x]` |
 | 5 | V-02 | Frontend: modos de design por fatia e roteamento de skills | `[x]` |
 | 6 | V-03 | Skill `aisef-unslop`: o projeto está com cara de IA? | `[x]` |
-| 7 | N-01 | Documentação para o GitHub (evolui o `doc-updater`) | `[ ]` |
-| 8 | N-02 | Atlas do projeto: documentação HTML de todo o contexto | `[ ]` |
-| 9 | V-04 | Painel: refazer a página "Equipe de agentes" com o fluxo novo | `[ ]` |
+| 7 | N-01 | Documentação para o GitHub (evolui o `doc-updater`) | `[x]` |
+| 8 | N-02 | Atlas do projeto: documentação HTML de todo o contexto | `[x]` |
+| 9 | V-04 | Painel: refazer a página "Equipe de agentes" com o fluxo novo | `[x]` |
 
 **Prioridade (pedido de 2026-11-27):** V-05, V-06 e V-07 vêm primeiro. É o problema que aparece hoje: componentes que não se adaptam à largura da tela, conteúdo escondido ou inacessível, e interação esperada que não existe (arrastar, por exemplo) sem que ninguém teste.
 
 **Versão:** entra em `## 0.18.0 (em andamento)` no CHANGELOG. Bump no fechamento.
 
 **PRs:** uma branch por tarefa (`feat/v0.18-<id>`), PR para `main` e merge depois do CI verde. V-05 e V-06 saíram juntas (mesmos arquivos), na branch `feat/v0.18-v05` (PR #60); V-07 na `feat/v0.18-v07`, empilhada.
+
+**Revisão da V-02 (2026-12-02):** a Taste voltou a valer só em `marketing_site` e `mixed`; o modo `component` usa o Impeccable (decisão do usuário, depois da comparação no mesmo componente do HireMe; ADR 0035, revisão).
 
 **Notas da V-07:** o `ui-verifier` ficou `tier: extended` (o teste do catálogo limita o projeto Python novo a 15 agentes, e backend puro não precisa dele); a primeira feature com fatia de UI declarada cria o rascunho, e ativar é decisão do usuário. No HireMe, ativar com `aisef_project.py agents --project . --activate --roles ui-verifier`.
 

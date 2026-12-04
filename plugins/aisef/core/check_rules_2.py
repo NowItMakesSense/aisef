@@ -327,12 +327,32 @@ def rules_autoridade_de_design_arquitetura_detecta(_cx):
                     "status 'approved' sem pedido architecture_decision aprovado (%s)" % (rid or "sem request_id"))
     ui_open = [tid for tid, t in tasks.items() if t["state"]["status"] not in ("completed", "cancelled")
                and ("ui" in (t.get("touches") or []) or t["assigned_agent"].get("role") == "frontend")]
-    if ui_open and not (tokens and tokens.get("status") == "approved"):
+    gated = sorted(tid for tid in ui_open if tasks[tid].get("ui_gates") and tasks[tid]["state"]["status"] == "in_progress")
+    if gated and not (tokens and tokens.get("status") == "approved"):   # R-13 (0.20): codar UI sem design aprovado
+        rep.err("DESIGN-MISSING", "design/tokens.json",
+                "fatia de UI em andamento (%s) sem autoridade de design aprovada: pare, rode a entrevista visual e a "
+                "aisef-design, e aprove os tokens antes de seguir" % ", ".join(gated))
+    elif ui_open and not (tokens and tokens.get("status") == "approved"):
         rep.warn("DESIGN-MISSING", "design/tokens.json",
                  "tarefas de UI abertas (%s) sem autoridade de design aprovada: tipografia, cores e componentes podem "
                  "variar de fatia para fatia (skill aisef-design)" % ", ".join(sorted(ui_open)))
+    if tokens and tokens.get("schema_version") == "0.2.0":   # R-08 (0.20): contraste dos temas e fonte que carrega
+        import design_check as _dc
+        import design_rules as _dr
+        for _bad in _dr.theme_contrast(tokens):
+            rep.err("DESIGN-CONTRAST", "design/tokens.json", "tema %s: %s sobre %s tem %.2f:1, abaixo de %.1f:1 (WCAG)"
+                    % (_bad["theme"], _bad["fg"], _bad["bg"], _bad["ratio"], _bad["min"]))
+        if ui_open:
+            repo = os.path.dirname(project)
+            for _bad in _dr.font_loading(repo, _dc.ui_files(repo, [], tokens.get("ignore_paths", [])), tokens):
+                rep.warn("DESIGN-FONT-NOT-LOADED", "design/tokens.json", _bad["value"] + " (design_check.py fonts)")
+    if tokens and tokens.get("status") == "approved" and ui_open and tokens.get("schema_version", "0.1.0") == "0.1.0":
+        # R-07 (0.20): faltam direcao e sistema
+        rep.warn("DESIGN-TOKENS-V1", "design/tokens.json",
+                 "tokens 0.1 sem a direcao visual do usuario (referencias, adjetivos, densidade, voz), temas, layout, icones, "
+                 "entrega de fontes e stack: rode a entrevista visual da aisef-design e aprove os tokens 0.2")
 
-    _cx.update({k: v for k, v in locals().items() if k != "_cx"})
+    _cx.update({k: v for k, v in locals().items() if k != "_cx" and not k.startswith("_")})
 
 
 

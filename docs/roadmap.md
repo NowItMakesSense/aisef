@@ -16,6 +16,9 @@ O detalhe de cada versão está no [CHANGELOG](../CHANGELOG.md), e as decisões 
 
 | Versão | Entrega |
 |---|---|
+| 0.20.0 | Referências visuais e entrevista de gosto antes dos tokens (R-01 a R-06); tokens 0.2 e design_check que enxerga (R-07, R-08); crítico de design, prévia com perguntas de gosto e revisão dos tokens pelo uso (R-09 a R-12); nenhuma UI escapa dos portões e consistência entre telas (R-13 a R-15) |
+| 0.19.0 | Receita de UI por fase com precedência entre skills (P-02, P-06); prévia obrigatória da UI aprovada pelo usuário, com o antes e o retrabalho rastreado (P-03 a P-05); sonda segue quando o clique navega (P-01) |
+| 0.18.0 | Sonda de UI num navegador real e verificador independente com prancha de provas (V-05 a V-07); modos de design por fatia (V-02); checagem de cara de IA (V-03); doc-updater no modo github e checagem de links (N-01); atlas do projeto em HTML (N-02); skills externas fixadas (V-01); Equipe de agentes refeita no painel (V-04) |
 | 0.17.3 | Autorização encerrada não vira erro nas tarefas que já a usaram (A-01); teste rodado depois de heredoc conta como evidência de TDD (E-01b) |
 | 0.17.2 | Autorização de escopo encerrada no aceite e no vencimento, com evento no log (A-01); check sem aviso que não pede ação (A-02); texto cortado do painel legível no teclado e no toque |
 | 0.17.1 | Features ligadas (dependências declaradas e conferidas no check, F-10) e painel usável em qualquer tela: todas as telas no celular, foco visível, gaveta que devolve o foco, pílulas arrastáveis, integridade explicada (U-01, U-02) |

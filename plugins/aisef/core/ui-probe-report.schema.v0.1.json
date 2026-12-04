@@ -34,7 +34,7 @@
         "required": ["id", "rule", "severity", "certainty", "route", "width", "message", "count"],
         "properties": {
           "id": { "type": "string", "pattern": "^F-[0-9]{3,}$" },
-          "rule": { "enum": ["UI-REFLOW", "UI-CLIPPED", "UI-UNREACHABLE", "UI-COVERED", "UI-TARGET", "UI-KEYBOARD", "UI-DEAD", "UI-HOVER-ONLY", "UI-FOCUS-RETURN", "UI-ZOOM", "UI-MOTION", "UI-OVERLAP", "UI-INTERACTION"] },
+          "rule": { "enum": ["UI-REFLOW", "UI-CLIPPED", "UI-UNREACHABLE", "UI-COVERED", "UI-TARGET", "UI-KEYBOARD", "UI-DEAD", "UI-HOVER-ONLY", "UI-FOCUS-RETURN", "UI-ZOOM", "UI-MOTION", "UI-OVERLAP", "UI-INTERACTION", "UI-CONTRAST"] },
           "severity": { "$ref": "#/$defs/severity" },
           "certainty": { "enum": ["low", "medium", "high"] },
           "route": { "type": "string" },
@@ -65,6 +65,9 @@
     },
     "shots": { "type": "array", "items": { "$ref": "#/$defs/shot" } },
     "skipped_clicks": { "type": "array", "items": { "type": "object" } },
+    "visual": { "type": "object", "description": "R-15 (0.20): sinais de cara de template por rota (nao reprovam a UI; o slop_report e o design-critic usam).",
+                "additionalProperties": { "type": "array", "items": { "type": "object", "required": ["pattern", "weight", "message"] } } },
+    "navigations": { "type": "array", "items": { "type": "object", "required": ["route", "selector", "navigates_to"] } },
     "stats": { "type": "object" },
     "summary": {
       "type": "object",

@@ -114,6 +114,25 @@ try:
     only = sr.run(proj, fronts=("text",), paths=["docs"], now=at(12))["fronts"]["text"]
     check("--paths restringe os arquivos", only["files"] == 1 and not only["findings"], only["files"])
 
+    # ------------------------------------------------------------ unslop instalado (scanners falsos, saida JSON)
+    sc = os.path.join(os.environ["HOME"], ".claude", "skills", "unslop", "scripts")
+    os.makedirs(sc)
+    with open(os.path.join(sc, "banned_phrase_scan.py"), "w", encoding="utf-8") as fh:
+        fh.write("import json\nprint(json.dumps({'violations': [{'phrase': 'delve', 'category': 'ai_vocabulary', 'severity': 'hard', "
+                 "'line_number': 3, 'context': 'we delve', 'suggestion': 'say look'}]}))\n")
+    with open(os.path.join(sc, "structure_scan.py"), "w", encoding="utf-8") as fh:
+        fh.write("import json\nprint(json.dumps({'flags': [{'metric': 'every_template_openers', 'severity': 'soft', "
+                 "'detail': 'Every-template', 'suggestion': 'vary'}]}))\n")
+    with open(os.path.join(sc, "wiki_sync.py"), "w", encoding="utf-8") as fh:
+        fh.write("raise SystemExit('nao devia rodar')\n")
+    nrep = len(os.listdir(os.path.join(proj, ".aisef", "reports", "slop")))
+    u = sr.run(proj, fronts=("text",), paths=["docs"], now=at(13), save=False)["fronts"]["text"]
+    pats = {(f["pattern"], f["line"], f["weight"]) for f in u["findings"]}
+    check("unslop instalado: relatorio diz que foi usado", u["unslop"] == "usado")
+    check("frase do unslop entra com linha e peso", ("UNSLOP-AI-VOCABULARY", 3, 2) in pats, pats)
+    check("habito de estrutura do unslop entra na linha 1", ("UNSLOP-EVERY-TEMPLATE-OPENERS", 1, 1) in pats, pats)
+    check("save=False nao grava relatorio", len(os.listdir(os.path.join(proj, ".aisef", "reports", "slop"))) == nrep)
+
     # ------------------------------------------------------------ painel
     lt = sr.latest(os.path.join(proj, ".aisef"))
     check("resumo do painel aponta a ultima checagem", lt and lt["path"].startswith("reports/slop/SLOP-") and lt["generated_at"] == at(12).isoformat(), lt)

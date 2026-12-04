@@ -16,7 +16,7 @@
     "request_type": {
       "enum": [
         "plan_approval", "scope_authorization", "operation_approval", "reinforced_approval",
-        "git_operation", "architecture_decision", "scope_change_decision", "feature_acceptance"
+        "git_operation", "architecture_decision", "scope_change_decision", "feature_acceptance", "ui_preview", "ui_sketch"
       ]
     },
     "status": { "enum": ["pending", "approved", "rejected", "changes_requested", "expired", "withdrawn", "superseded"] },
@@ -98,6 +98,19 @@
         "requirements_count": { "type": "integer", "minimum": 1 },
         "tasks_count": { "type": "integer", "minimum": 1 },
         "assumptions_to_confirm": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "ui_preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "manifest_sha256", "attempt"],
+      "description": "P-04 (0.19): previa da fatia de UI (antes x depois, pior caso, diff resumido, sonda, propostas fora dos tokens). O usuario aprova ou pede mudanca; nunca o agente. A aprovacao vale para o manifesto com este hash.",
+      "properties": {
+        "path": { "type": "string", "minLength": 3 },
+        "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "proposals": { "type": "array", "items": { "type": "string" } }
       }
     },
 
@@ -236,6 +249,8 @@
         "decided_by": { "const": "user" },
         "decided_at": { "type": "string", "format": "date-time" },
         "note": { "type": "string" },
+        "rating": { "type": "integer", "minimum": 1, "maximum": 5, "description": "R-11 (0.20): previa de UI, nota de beleza do usuario." },
+        "aspects": { "type": "array", "items": { "type": "string", "minLength": 2 }, "description": "R-11 (0.20): previa de UI, o que o usuario mudaria (ex.: cor apagada, muito denso)." },
         "acknowledged": { "type": "array", "uniqueItems": true, "items": { "enum": ["impact_read", "rollback_read", "diff_reviewed"] } }
       }
     },
@@ -276,6 +291,15 @@
       "$comment": "Conteudo obrigatorio por tipo de pedido.",
       "if": { "properties": { "request_type": { "const": "plan_approval" } }, "required": ["request_type"] },
       "then": { "required": ["plan"] }
+    },
+    {
+      "$comment": "R-06 (0.20): esboco da tela antes do codigo; cada variante e uma opcao e o usuario escolhe uma (select_option).",
+      "if": { "properties": { "request_type": { "const": "ui_sketch" } }, "required": ["request_type"] },
+      "then": { "required": ["task_id", "options"] }
+    },
+    {
+      "if": { "properties": { "request_type": { "const": "ui_preview" } }, "required": ["request_type"] },
+      "then": { "required": ["ui_preview", "task_id"] }
     },
     {
       "if": { "properties": { "request_type": { "const": "scope_authorization" } }, "required": ["request_type"] },

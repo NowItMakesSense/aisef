@@ -173,6 +173,70 @@
     return out;
   }
 
+  // R-08 (0.20): contraste do texto como renderizado (WCAG 1.4.3). Fundo = primeiro ancestral com cor de fundo solida;
+  // fundo com imagem ou gradiente, texto transparente ou desabilitado ficam de fora (incerto, nao acusa).
+  function rgbOf(c) { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; }
+  function lum(c) { const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+  function bgOf(e) {
+    for (let p = e; p && p.nodeType === 1; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return null;
+      const c = rgbOf(cs.backgroundColor); if (c && c[3] >= 0.99) return c;
+      if (c && c[3] > 0.01) return null;   // fundo translucido: mistura incerta
+    }
+    return [255, 255, 255, 1];
+  }
+  function contrastIssues() {
+    const out = [], seen = new Set();
+    for (const e of D.querySelectorAll('body *')) {
+      if (!ownText(e) || !shown(e) || e.closest('[disabled],[aria-disabled="true"]')) continue;
+      const cs = getComputedStyle(e), fg = rgbOf(cs.color); if (!fg || fg[3] < 0.99) continue;
+      const bg = bgOf(e); if (!bg) continue;
+      const a = lum(fg), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      const px = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight, 10) >= 700, large = px >= 24 || (bold && px >= 18.66);
+      const min = large ? 3 : 4.5; if (ratio + 1e-6 >= min) continue;
+      const key = cs.color + '|' + bg.join(',') + '|' + min; if (seen.has(key)) continue; seen.add(key);
+      out.push({ rule: 'UI-CONTRAST', severity: ratio < min - 1 ? 'high' : 'medium', certainty: 'high', pid: pid(e), selector: sel(e), group: key,
+                 message: 'texto com contraste ' + ratio.toFixed(2) + ':1, abaixo de ' + min + ':1: "' + label(e).slice(0, 60) + '"' });
+    }
+    return out;
+  }
+
+  // R-15 (0.20): sinais de "cara de template" na tela renderizada. Nao sao achados da sonda (nao reprovam a UI):
+  // o slop_report os le e o design-critic os usa no eixo template_smell.
+  function hueOf(c) { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (!d) return [0, 0]; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+    return [h, d / (1 - Math.abs(mx + mn - 1) || 1)]; }
+  function visualSlop() {
+    const out = [], all = [...D.querySelectorAll('body *')].filter(shown);
+    const solid = cs => { const c = rgbOf(cs.backgroundColor); return c && c[3] > 0.05; };
+    const cards = all.filter(e => { const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+      return parseFloat(cs.borderTopLeftRadius) >= 8 && (cs.boxShadow !== 'none' || parseFloat(cs.borderTopWidth) > 0) && solid(cs)
+        && parseFloat(cs.paddingTop) >= 12 && r.width >= 120 && r.height >= 60; });
+    const texts = all.filter(e => ownText(e).length > 20), inCard = texts.filter(t => cards.some(c => c.contains(t)));
+    if (cards.length >= 6 && texts.length && inCard.length / texts.length > 0.8)
+      out.push({ pattern: 'U-R-ALL-CARDS', weight: 2, message: cards.length + ' cartoes e ' + Math.round(100 * inCard.length / texts.length) + '% do texto dentro de cartao: tudo em card', fix: 'use lista, tabela ou secao sem moldura onde nao ha agrupamento real' });
+    const circles = all.filter(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      return r.width >= 24 && r.width <= 72 && Math.abs(r.width - r.height) <= 2 && parseFloat(cs.borderTopLeftRadius) >= r.width * 0.4 && solid(cs) && e.querySelector('svg,img,i'); });
+    if (circles.length >= 3) out.push({ pattern: 'U-R-ICON-CIRCLE', weight: 2, message: circles.length + ' icones dentro de circulo colorido', fix: 'icone solto, na cor do texto, so onde ajuda a ler' });
+    for (const p of all) {
+      const k = [...p.children].filter(shown); if (k.length !== 3) continue;
+      const sig = c => c.tagName + '.' + c.className + ':' + [...c.children].map(x => x.tagName).join(',');
+      const ws = k.map(c => Math.round(c.getBoundingClientRect().width));
+      if (sig(k[0]) === sig(k[1]) && sig(k[1]) === sig(k[2]) && k.every(c => c.querySelector('h2,h3,h4')) && Math.max(...ws) - Math.min(...ws) <= 4) {
+        out.push({ pattern: 'U-R-THREE-GRID', weight: 1, message: 'grade de 3 blocos identicos (' + sel(p) + ')', fix: 'varie a composicao ou destaque o que importa; 3 iguais e o padrao de template' }); break; }
+    }
+    const grad = all.find(e => { const bi = getComputedStyle(e).backgroundImage; if (!/gradient/.test(bi)) return false;
+      return (bi.match(/rgba?\([^)]*\)/g) || []).some(c => { const v = rgbOf(c); if (!v) return false; const [h, s] = hueOf(v); return h >= 250 && h <= 310 && s > 0.3; }); });
+    if (grad) out.push({ pattern: 'U-R-PURPLE-GRADIENT', weight: 2, message: 'gradiente roxo em ' + sel(grad), fix: 'cor solida dos tokens; gradiente so se a direcao pedir' });
+    const heavy = all.filter(e => { const m = /(\d+(?:\.\d+)?)px\s+(\d+(?:\.\d+)?)px\s+(\d+(?:\.\d+)?)px/.exec(getComputedStyle(e).boxShadow); return m && parseFloat(m[3]) >= 16; });
+    if (heavy.length >= 6) out.push({ pattern: 'U-R-HEAVY-SHADOWS', weight: 1, message: heavy.length + ' elementos com sombra pesada (desfoque de 16 px ou mais)', fix: 'sombra so em camada que flutua (popover, menu)' });
+    const btns = all.filter(e => e.matches('button,[role=button],a.btn,input[type=submit]'));
+    if (btns.length >= 3) { const look = new Set(btns.map(b => { const cs = getComputedStyle(b); return cs.backgroundColor + '|' + cs.color + '|' + cs.borderTopColor; }));
+      if (look.size === 1) out.push({ pattern: 'U-R-FLAT-BUTTONS', weight: 2, message: btns.length + ' botoes com o mesmo visual: nenhuma acao principal', fix: 'uma acao principal por tela; as outras secundarias ou discretas' }); }
+    return out;
+  }
+
   function overlap() {
     const out = [], leaves = [];
     for (const e of D.querySelectorAll('body *')) {   // so a parte visivel (depois dos conteineres que cortam)
@@ -332,7 +396,8 @@
   }
 
   W.__aisefProbe = {
-    static: () => { cacheFocusStyles(); return { findings: reflow().concat(clipped(), overlap(), hoverOnly(), keepScroll(targets)), overflow: hiddenOverflow(),
+    visualSlop: () => visualSlop(),
+    static: () => { cacheFocusStyles(); return { findings: reflow().concat(clipped(), overlap(), hoverOnly(), keepScroll(targets), contrastIssues()), overflow: hiddenOverflow(),
                                                  pointerOnly: pointerOnly(), focusables: focusables().map(pid), page: { w: D.documentElement.scrollWidth, h: D.documentElement.scrollHeight } }; },
     focusList: () => { cacheFocusStyles(); return focusables().map(pid); },
     clickables, focusInfo, sig, openDialogs, scrollState, center, rectOf, resolve, focusInside, mark, unmark, motion,

@@ -58,7 +58,7 @@ try:
     # ------------------------------------------------------------ catalogo
     cat = aisef_ui.design_modes()
     check("catalogo tem os 5 modos", sorted(cat) == sorted(["component", "page", "recreate", "motion", "3d"]), sorted(cat))
-    want = {"component": "design-taste-frontend", "page": "ui-ux-pro-max", "recreate": "emil-design-eng",
+    want = {"component": "impeccable", "page": "ui-ux-pro-max", "recreate": "emil-design-eng",
             "motion": "gsap-core", "3d": "img2threejs"}
     check("cada modo aponta para a skill pedida", {m: d["skill"] for m, d in cat.items()} == want)
     check("recreate e 3d exigem referencia", all("reference" in cat[m].get("requires", []) for m in ("recreate", "3d")))
@@ -108,12 +108,12 @@ try:
     t["ui_design"] = {"modes": ["component", "motion"]}
     save("contracts/tasks/T-011.json", t)
     pk = aisef_context.build_pack(proj, "T-011", graph=False)
-    check("dois modos trazem duas skills", [s["skill"] for s in pk["mandatory"]["ui"]["skills"]] == ["design-taste-frontend", "gsap-core"])
+    check("dois modos trazem duas skills", [s["skill"] for s in pk["mandatory"]["ui"]["skills"]] == ["impeccable", "gsap-core"])
 
-    install(os.path.join(proj, ".claude", "skills"), "design-taste-frontend")
+    install(os.path.join(proj, ".claude", "skills"), "impeccable")
     install(os.path.join(HOME, ".claude", "plugins", "cache", "gsap-skills", "gsap", "1.0.0", "skills"), "gsap-core")
     got = {s["skill"]: s["installed"] for s in aisef_context.build_pack(proj, "T-011", graph=False)["mandatory"]["ui"]["skills"]}
-    check("skill do projeto e skill de plugin (cache) contam como instaladas", got == {"design-taste-frontend": True, "gsap-core": True}, got)
+    check("skill do projeto e skill de plugin (cache) contam como instaladas", got == {"impeccable": True, "gsap-core": True}, got)
 
     t.pop("ui_design")
     save("contracts/tasks/T-011.json", t)
@@ -141,15 +141,28 @@ try:
     check("tarefa entregue nao recebe aviso de modo", rules({"modes": ["3d"]}, status="completed") == [])
     check("sem modo, sem regra de modo", rules(None) == [])
 
+    # ------------------------------------------------------------ doctor (V-01)
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), "hooks"))
+    import doctor  # noqa: E402
+    check("doctor quieto em projeto sem autoridade de design", doctor.design_skills_advice(proj) is None)
+    os.makedirs(path("design"), exist_ok=True)
+    with open(path("design", "tokens.json"), "w", encoding="utf-8") as fh:
+        fh.write("{}")
+    adv = doctor.design_skills_advice(proj) or ""
+    check("doctor lista as skills dos modos que faltam", "img2threejs (3d)" in adv and "aisef-tooling" in adv, adv)
+    check("doctor nao lista as instaladas", "ui-ux-pro-max" not in adv and "gsap-core" not in adv, adv)
+
     # ------------------------------------------------------------ agentes gerados
     for role in ("frontend", "implementer"):
         with open(os.path.join(ROOT, "plugins", "aisef", "agents", role + ".md"), encoding="utf-8") as fh:
             txt = fh.read()
-        check("prompt do %s usa as skills do pacote (mandatory.ui.skills)" % role, "mandatory.ui.skills" in txt)
+        check("prompt do %s usa a receita do pacote (mandatory.ui.recipe, 0.19)" % role, "mandatory.ui.recipe" in txt)
     with open(os.path.join(ROOT, "plugins", "aisef", "agents", "frontend.md"), encoding="utf-8") as fh:
         txt = fh.read()
-    check("frontend: Taste no modo component, sem a restricao antiga a marketing_site",
-          "`component` -> Taste" in txt and "Taste so em site ou landing page" not in txt)
+    check("frontend: modo component usa o Impeccable e a Taste fica so em site ou landing page",
+          "Impeccable" in txt and "Taste so em site ou landing page" in txt and "`component` -> Taste" not in txt)
+    cat_c = aisef_ui.design_modes()["component"]
+    check("catalogo: component sem Taste como skill nem apoio", cat_c["skill"] == "impeccable" and "design-taste-frontend" not in cat_c["support"])
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gen_agents.py"), "--check"], capture_output=True, text=True)
     check("gen_agents --check continua verde", r.returncode == 0, r.stdout[-300:] + r.stderr[-300:])
 finally:

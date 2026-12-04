@@ -40,3 +40,9 @@ Cada decisão tem data, contexto, o que foi decidido e as consequências. Para m
 | [0034](0034-verificacao-de-ui-independente.md) | UI declarada, provada num navegador real e verificada por quem não a fez | 2026-11-28 |
 | [0035](0035-modos-de-design.md) | Um agente frontend com modos de design, e a skill sai do modo | 2026-12-02 |
 | [0036](0036-checagem-de-cara-de-ia.md) | Cara de IA é checada em três frentes, sem modelo, e só lê | 2026-12-02 |
+| [0037](0037-receita-de-ui-por-fase.md) | A fatia de UI segue uma receita em fases, com precedência fixa entre skills | 2026-12-02 |
+| [0038](0038-previa-de-ui-aprovada-pelo-usuario.md) | A UI só é validada depois que o usuário vê e aprova a prévia | 2026-12-02 |
+| [0039](0039-entrevista-visual-e-referencias.md) | O gosto do usuário é perguntado antes dos tokens, com referências capturadas | 2026-12-03 |
+| [0040](0040-tokens-v0-2.md) | Tokens 0.2 cobrem direção, temas, layout, ícones, fontes e stack | 2026-12-03 |
+| [0041](0041-critica-estetica-com-veredito.md) | Um crítico de design julga a estética antes de o usuário ver | 2026-12-03 |
+| [0042](0042-ui-fora-do-caminho-rapido.md) | Mudança de interface não passa pelo caminho rápido nem escapa dos portões | 2026-12-03 |

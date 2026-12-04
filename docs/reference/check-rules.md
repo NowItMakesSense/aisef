@@ -2,7 +2,7 @@
 
 Gerado por `tools/gen_docs.py` a partir de `core/check_project.py` e `core/check_knowledge.py`. Não edite à mão.
 
-**181 regras** em 34 grupos. Erro bloqueia a transição de estado; aviso não bloqueia.
+**191 regras** em 34 grupos. Erro bloqueia a transição de estado; aviso não bloqueia.
 
 ## Projeto (`PROJECT-*`)
 
@@ -146,13 +146,13 @@ Deteccao valida, estilo adotado aprovado como decisao arquitetural e regra de de
 
 UI declarada (ui_behavior), provada pela sonda num navegador real e verificada por outro agente.
 
-`UI-BEHAVIOR-MISSING`, `UI-EVIDENCE-TAMPERED`, `UI-PROBE-DIRTY`, `UI-PROBE-MISSING`, `UI-VERIFY-MISSING`, `UI-VERIFY-SELF`
+`UI-BEHAVIOR-MISSING`, `UI-CRITIQUE-MISSING`, `UI-EVIDENCE-TAMPERED`, `UI-PREVIEW-MISSING`, `UI-PREVIEW-UNAPPROVED`, `UI-PROBE-DIRTY`, `UI-PROBE-MISSING`, `UI-RECIPE-SKIPPED`, `UI-SKETCH-MISSING`, `UI-VERIFY-MISSING`, `UI-VERIFY-SELF`
 
 ## Autoridade de design (`DESIGN-*`)
 
 Tokens de design validos, aprovados como decisao arquitetural, e UI coberta por eles.
 
-`DESIGN-MISSING`, `DESIGN-MODE-REF-MISSING`, `DESIGN-SCHEMA`, `DESIGN-SKILL-ABSENT`, `DESIGN-UNAPPROVED`
+`DESIGN-COMPONENT-DUPLICATE`, `DESIGN-CONTRAST`, `DESIGN-FONT-NOT-LOADED`, `DESIGN-MISSING`, `DESIGN-MODE-REF-MISSING`, `DESIGN-PAGE-REF-MISSING`, `DESIGN-SCHEMA`, `DESIGN-SKILL-ABSENT`, `DESIGN-TOKENS-V1`, `DESIGN-UNAPPROVED`
 
 ## Cara de IA (`SLOP-*`)
 

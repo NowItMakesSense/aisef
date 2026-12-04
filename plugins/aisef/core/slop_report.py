@@ -120,27 +120,60 @@ def ui_copy(project, pats, paths=None):
     return found, lines
 
 
-def unslop_scan(paths):
-    """Scanners do unslop (theclaymethod/unslop), quando instalado. Devolve (achados, instalado)."""
-    base = os.path.join(os.path.expanduser("~"), ".claude", "skills", "unslop")
-    scripts = sorted(glob.glob(os.path.join(base, "scripts", "*.py")))
-    if not scripts:
+def unslop_scan(paths, project=None):
+    """Scanners do unslop (theclaymethod/unslop), quando instalado em ~/.claude/skills/unslop. Devolve (achados,
+    instalado). banned_phrase_scan da as frases por linha; structure_scan, os habitos do documento inteiro (linha 1).
+    Os dois saem em JSON; os outros scripts do unslop (rede, git) nunca rodam daqui."""
+    base = os.path.join(os.path.expanduser("~"), ".claude", "skills", "unslop", "scripts")
+    phrase, struct = os.path.join(base, "banned_phrase_scan.py"), os.path.join(base, "structure_scan.py")
+    if not os.path.isfile(phrase):
         return [], False
     found = []
-    for s in scripts:
-        if "scan" not in os.path.basename(s).lower() and "detect" not in os.path.basename(s).lower():
-            continue
-        for p in paths[:200]:
-            try:
-                r = subprocess.run([sys.executable, "-I", s, p], capture_output=True, text=True, timeout=30, encoding="utf-8", errors="replace")
-            except (OSError, subprocess.TimeoutExpired):
+    for p in paths[:200]:
+        rel = os.path.relpath(p, project).replace(os.sep, "/") if project else p
+        for script, extra in ((phrase, []), (struct, ["--genre", "docs"])):
+            if not os.path.isfile(script):
                 continue
-            for line in r.stdout.splitlines():
-                m = re.match(r"^(?:.*?:)?(\d+)[:\s]+(.{6,200})$", line.strip())
-                if m:
-                    found.append({"file": p, "line": int(m.group(1)), "pattern": "UNSLOP", "weight": 2, "message": m.group(2)[:160],
-                                  "fix": "veja a sugestao do unslop", "excerpt": ""})
+            try:
+                r = subprocess.run([sys.executable, "-I", script, p] + extra, capture_output=True, timeout=30,
+                                   text=True, encoding="utf-8", errors="replace")
+                out = json.loads(r.stdout or "{}")
+            except (OSError, subprocess.TimeoutExpired, ValueError):
+                continue
+            for v in out.get("violations") or []:
+                found.append({"file": rel, "line": int(v.get("line_number") or 1), "weight": 2 if v.get("severity") == "hard" else 1,
+                              "pattern": "UNSLOP-" + re.sub(r"[^A-Z0-9]+", "-", str(v.get("category") or "frase").upper()).strip("-"),
+                              "message": "unslop: %s" % str(v.get("phrase") or v.get("category"))[:120],
+                              "fix": str(v.get("suggestion") or "veja a skill unslop")[:160], "excerpt": str(v.get("context") or "")[:160]})
+            for flag in out.get("flags") or []:
+                f = flag if isinstance(flag, dict) else {"metric": str(flag)}
+                name = f.get("metric") or "estrutura"
+                found.append({"file": rel, "line": 1, "weight": 2 if f.get("severity") == "hard" else 1,
+                              "pattern": "UNSLOP-" + re.sub(r"[^A-Z0-9]+", "-", str(name).upper()).strip("-"),
+                              "message": "unslop: %s" % str(f.get("detail") or name)[:140],
+                              "fix": str(f.get("suggestion") or "veja a skill unslop (cleanup)")[:160], "excerpt": ""})
     return found, True
+
+
+def rendered(project):
+    """Sinais de cara de template das telas renderizadas (campo visual dos relatorios da sonda), um por rota."""
+    out, seen = [], set()
+    for p in sorted(glob.glob(os.path.join(project, ".aisef", "reports", "ui", "*", "*", "report.json"))):
+        try:
+            with open(p, encoding="utf-8") as fh:
+                rep = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        tid = os.path.basename(os.path.dirname(os.path.dirname(p)))
+        for route, sigs in (rep.get("visual") or {}).items():
+            for s in sigs:
+                key = (route, s["pattern"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append({"file": "tela %s (%s)" % (route, tid), "line": 1, "pattern": s["pattern"], "weight": s.get("weight", 1),
+                            "message": s["message"], "fix": s.get("fix", ""), "excerpt": "tela renderizada (sonda)"})
+    return out
 
 
 def score(found, lines):
@@ -178,11 +211,16 @@ def run(project, fronts=FRONTS, paths=None, now=None, save=True):
         if f == "text":
             cf, cl = ui_copy(project, pats["text"], paths)
             found, lines = found + cf, lines + cl
-            uf, installed = unslop_scan(files_for(project, "text", paths))
+            uf, installed = unslop_scan(files_for(project, "text", paths), project)
             found += uf
             extra["unslop"] = "usado" if installed else "nao instalado: so os padroes do AISEF"
         res[f] = dict(score=score(found, lines), files=files, lines=lines, findings=found[:400],
                       by_pattern=_count(found), measured=bool(files), **extra)
+        if f == "ui":   # R-15 (0.20): a tela renderizada, pelos sinais que a sonda coletou
+            rf = rendered(project)
+            found = found + rf
+            res[f] = dict(res[f], score=score(found, max(lines, 100 * len(rf))) if (files or rf) else None, findings=found[:400],
+                          by_pattern=_count(found), measured=bool(files or rf), rendered=len(rf))
         if f == "code":
             res[f]["deeper"] = "para comentario e simplificacao de verdade, delegue aos agentes comment-analyzer e code-simplifier (so leitura)"
     out_dir = os.path.join(project, ".aisef", "reports", "slop")

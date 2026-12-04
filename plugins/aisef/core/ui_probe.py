@@ -6,6 +6,7 @@ com capturas o que nao se adapta ou nao se alcanca.
     python -I ui_probe.py run --routes ui-probe.routes.json --out .aisef/reports/ui/T-012
     python -I ui_probe.py run --project . --task T-012 --base http://127.0.0.1:5173   (rotas e gestos do contrato)
     python -I ui_probe.py verify --report .aisef/reports/ui/T-012/report.json
+    python -I ui_probe.py snapshot --project . --task T-012 --base http://127.0.0.1:5173   (o "antes", P-03)
 
 Regras: UI-REFLOW, UI-CLIPPED, UI-UNREACHABLE, UI-COVERED, UI-TARGET, UI-KEYBOARD, UI-DEAD, UI-HOVER-ONLY,
 UI-FOCUS-RETURN, UI-ZOOM, UI-MOTION, UI-OVERLAP, UI-INTERACTION. Larguras padrao 320, 375, 768, 1024 e 1440, com
@@ -52,7 +53,8 @@ def is_local(url):
 class Probe(Gestures):
     def __init__(self, page, out, log=None):
         self.p, self.out, self.log = page, out, log or (lambda *_: None)
-        self.findings, self.interactions, self.shots, self.skipped = [], [], [], []
+        self.findings, self.interactions, self.shots, self.skipped, self.navigations = [], [], [], [], []
+        self.visual = {}
         self.js_src = open(PROBE_JS, encoding="utf-8").read()
         self.mobile = False
         os.makedirs(os.path.join(out, "shots"), exist_ok=True)
@@ -95,6 +97,28 @@ class Probe(Gestures):
 
     def P(self, call):
         return self.p.js("window.__aisefProbe." + call)
+
+    def left(self, url0):
+        """P-01: o clique levou a outra pagina (a sonda sumiu junto com a pagina antiga)? Devolve a URL nova ou None."""
+        time.sleep(0.2)
+        for _ in range(20):
+            try:
+                url, here = self.p.js("[location.href, !!window.__aisefProbe, document.readyState]")[:2]
+                break
+            except (cdp.CDPError, TypeError):
+                time.sleep(0.15)
+        else:
+            return "(pagina em carregamento)"
+        return url if (not here or url.split("#")[0] != url0.split("#")[0]) else None
+
+    def navigated(self, route, width, c, url0):
+        """Navegacao conta como 'faz algo': registra o destino e recarrega a rota para seguir sondando."""
+        to = self.left(url0)
+        if to is None:
+            return False
+        self.navigations.append({"route": route["name"], "width": width, "selector": c["selector"], "label": c["label"], "navigates_to": to})
+        self.load(route)
+        return True
 
     # ------------------------------------------------------------------ provas
     def shot(self, name, rect=None, mark=None):
@@ -248,9 +272,12 @@ class Probe(Gestures):
                 continue
             self.P("focusInside(%d)" % pid)   # o clique foca o proprio controle: so conta foco que vai para outro lugar
             rect, base, dialogs = self.P("rectOf(%d)" % pid), self.P("sig()"), self.P("openDialogs()")
+            url0 = self.p.js("location.href")
             self.click(pos["x"], pos["y"])
             time.sleep(0.4)
             tested += 1
+            if self.navigated(route, width, c, url0):
+                continue
             alive = self.P("sig()") != base
             if not alive:
                 self.add(route, width, {"rule": "UI-DEAD", "severity": "medium", "certainty": "medium", "selector": c["selector"], "group": group,
@@ -277,13 +304,13 @@ class Probe(Gestures):
                         self.add(route, width, {"rule": "UI-KEYBOARD", "severity": "high", "certainty": "high", "selector": c["selector"], "group": group,
                                                 "message": "funciona no clique, mas o teclado nao chega nele: \"%s\"" % c["label"]}, rect)
                     else:
-                        base = self.P("sig()")
+                        base, url0 = self.P("sig()"), self.p.js("location.href")
                         self.key("Enter")
                         time.sleep(0.3)
-                        if self.P("sig()") == base:
+                        if not self.navigated(route, width, c, url0) and self.P("sig()") == base:
                             self.key(" ")
                             time.sleep(0.3)
-                            if self.P("sig()") == base:
+                            if not self.navigated(route, width, c, url0) and self.P("sig()") == base:
                                 self.add(route, width, {"rule": "UI-KEYBOARD", "severity": "high", "certainty": "high", "selector": c["selector"], "group": group,
                                                         "message": "funciona no clique, mas Enter e Espaco nao fazem nada: \"%s\"" % c["label"]}, rect)
             self.load(route)
@@ -344,6 +371,8 @@ class Probe(Gestures):
                 full = self.shot("%s-w%s" % (route["name"], label))
                 self.shots.append(dict(full, route=route["name"], width=label))
                 res = self.static(route, label, z)
+                if w == max(widths) and not z:   # R-15: sinais de cara de template, na largura de desktop
+                    self.visual[route["name"]] = self.P("visualSlop()")
                 st = {"tabs": 0, "clicks": 0}
                 if not z:
                     self.load(route)
@@ -381,7 +410,7 @@ def probe(routes, out, widths=None, click_widths=(375, 1440), inter_widths=(375,
     report = {"schema_version": "0.1.0", "tool": "aisef ui_probe", "generated_at": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),
               "browser": version, "chrome_sandbox": not nosb, "routes": [{"name": r["name"], "url": r["url"]} for r in routes],
               "widths": list(widths or WIDTHS) + ([str(ZOOM) + "-zoom"] if zoom else []), "findings": findings, "ignored": ignored,
-              "interactions": pr.interactions, "shots": pr.shots, "skipped_clicks": pr.skipped, "stats": stats,
+              "interactions": pr.interactions, "shots": pr.shots, "skipped_clicks": pr.skipped, "navigations": pr.navigations, "visual": pr.visual, "stats": stats,
               "summary": {"by_rule": by_rule, "by_severity": by_sev, "worst": worst, "seconds": round(time.time() - t0, 1)}}
     with open(os.path.join(out, "report.json"), "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=2)
@@ -404,6 +433,11 @@ def main(argv=None):
     ap.add_argument("--fail-on", default="medium", choices=list(SEV))
     ap.add_argument("--allow-remote", action="store_true")
     ap.add_argument("--quiet", action="store_true")
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv[:1] == ["snapshot"]:   # P-03: o antes da fatia (implementado no ui_preview)
+        import ui_preview
+        return ui_preview.main(argv)
     a = ap.parse_args(argv)
     if a.command == "verify":
         if not a.report:
