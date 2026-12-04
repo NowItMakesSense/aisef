@@ -190,7 +190,7 @@ def review_dispatch(project, task, rv, policy):
                       "--critical N --high N --medium N --low N --summary \"<1-2 frases>\" --model %s --effort %s --level %d%s\n"
                       "APPROVE so sem CRITICAL nem HIGH. Depois devolva a tabela de achados no texto.%s"
                       % (tid, tid, REVIEW, tid, p["role"], r["model"], r["effort"], r["level"],
-                         " --suffix " + suffix if suffix else "",
+                         " --suffix=" + suffix if suffix else "",   # com espaco, o argparse le "-A" como opcao
                          " Revisao dupla (risco alto): voce e um revisor independente; nao leia a outra revisao." if rv["dual"] else ""))
             out.append({"task_id": tid, "subagent_type": "aisef:" + p["role"], "role": p["role"], "model": r["model"],
                         "effort": r["effort"], "level": r["level"], "report_id": rid,
