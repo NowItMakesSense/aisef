@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.20.0 (não publicada)
+## 0.20.0 (2026-12-04)
 
 O piloto da 0.19 passou em todos os portões e a tela continuou feia. A 0.20 põe o gosto do usuário no começo do processo e alguém para julgar a estética antes dele.
 
@@ -59,7 +59,7 @@ O piloto da 0.19 passou em todos os portões e a tela continuou feia. A 0.20 põ
   - `DESIGN-COMPONENT-DUPLICATE` para componente novo que já existe.
 - ADRs 0039, 0040, 0041 e 0042.
 
-## 0.19.0 (não publicada)
+## 0.19.0 (2026-12-04)
 
 ### Prévia obrigatória da UI, aprovada pelo usuário (P-03, P-04, P-05)
 - Toda fatia de UI com `ui_behavior` termina com uma prévia em `.aisef/reports/ui/<T>/preview/index.html`, offline: antes × depois por rota em 375, 768 e 1440 px, pior caso, arquivos mudados com linhas, resumo da sonda e propostas fora dos tokens.
