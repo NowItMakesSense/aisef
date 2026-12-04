@@ -46,6 +46,7 @@ O piloto da 0.19 passou em todos os portões e a tela continuou feia. A 0.20 põ
 - A aisef-feature não dispensa o esboço num redesenho de página, nem quando o usuário pede para seguir até o fim. A escolha cabe numa pergunta com prévia de cada variante.
 - **Captura de referência:** um timeout no meio da captura deixava captura órfã, sem manifesto, e um traceback. Agora limpa o que capturou pela metade e explica o que aconteceu.
 - **`decide` num worktree de feature:** o `ui_preview` e o `ui_moodboard` criam o pedido no `.aisef` do próprio worktree, mas o `decide` ia sempre ao `.aisef` do repositório principal (L-02a), não achava o pedido e saía com traceback. Agora, quando o pedido só existe no worktree, ele é decidido lá, com aviso. Pedido inexistente dá um erro curto com a pasta procurada.
+- **`design_check fonts` e o PDF:** a checagem cobrava `@font-face` de toda família dos tokens, inclusive a fonte de um PDF, que vai embutida nele. Agora cobra só as famílias que alguma página usa em `font-family`.
 - **Bordas no tema claro:** o crítico achou bordas de controles que sumiam no tema claro, e a sonda não mede isso. Fica a lição: falta uma checagem de contraste de borda e de controle (3:1).
 
 ### Nenhuma UI escapa (R-13, R-14)

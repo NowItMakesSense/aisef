@@ -25,10 +25,10 @@ Legenda: `[x]` feito, `[~]` em andamento, `[ ]` a fazer, `[u]` depende do usuár
 | 15 | R-15 | Slop visual pela tela renderizada | `[x]` |
 | 16 | R-16 | Docs, ADRs e fechamento | `[x]` |
 | 17 | H-01 | HireMe: decidir a T-MAINT-007 | `[x]` |
-| 18 | H-02 | HireMe: tokens v0.2 com entrevista visual | `[u]` |
-| 19 | H-03 | HireMe: ADR e segurança do JS local | `[~]` |
-| 20 | H-04 | HireMe: redesenho do painel | `[~]` |
-| 21 | H-05 | HireMe: medir | `[u]` |
+| 18 | H-02 | HireMe: tokens v0.2 com entrevista visual | `[x]` |
+| 19 | H-03 | HireMe: ADR e segurança do JS local | `[x]` |
+| 20 | H-04 | HireMe: redesenho do painel | `[x]` |
+| 21 | H-05 | HireMe: medir | `[x]` |
 
 **Regras:** nada de push, PR ou merge sem pedido; o HireMe só com pedido explícito e sem tocar o trabalho sem commit da `feat/012`.
 
@@ -445,3 +445,24 @@ Só depois das Partes A a E. Tudo no HireMe com pedido explícito, respeitando o
     - a T-MAINT-008 entrou no plano e na RTM da FEAT-MAINT, e o critério de aceite herdado da 007 foi corrigido.
   - **Check:** `aisef-check` com 0 erros. O aviso `DESIGN-TOKENS-V1` continua, porque a migração para os tokens v0.2 depende da entrevista do H-02.
   - **Medição do H-05, nota de beleza do usuário:** 2 na T-MAINT-007 e 4 na T-MAINT-008.
+
+- 2026-12-04 (fechamento do piloto):
+  - **H-02:** entrevista visual feita com o usuário: preciso, calmo e premium; densidade equilibrada; evitar admin genérico, roxo com gradiente, tudo em card e corporativo frio; voz direta e cordial. Os tokens do HireMe passaram para o schema 0.2, com direção, temas, layout, ícones, fontes e stack, e o `DESIGN.md` ganhou a seção "Direção". O aviso `DESIGN-TOKENS-V1` sumiu.
+  - **H-03:** a emenda da ADR-0001 do HireMe (script e fontes locais) foi aceita junto com a prévia aprovada.
+  - **H-04:** a T-MAINT-008 teve relatório de execução com a receita completa e verificação independente pelo ui-verifier. A T-MAINT-007 foi cancelada, porque o redesenho substituiu o código dela.
+  - **H-05, medição:**
+
+    | Medida | Antes (T-MAINT-007) | Depois (T-MAINT-008) |
+    |---|---|---|
+    | Nota de beleza do usuário | 2 ("visual ainda feio") | 4 |
+    | Achados da sonda | 0 | 0 |
+    | Média do design-critic | — | 3,71 (R3) e 3,57 (R4) |
+    | Rodadas de mudança | — | 4 (crítico) e 1 de layout pedida pelo usuário |
+    | Violações do `design_check` | — | 0 |
+
+  - **O que a receita não pegou e virou ajuste:**
+    - Referências buscadas por marca e não pelo tipo de tela, o que levou o usuário a recusar o layout. A skill passou a buscar pelo tipo de tela.
+    - Bordas de controles que sumiam no tema claro. Ficou registrado como lição; a sonda ainda não mede contraste de borda.
+    - `decide` num worktree com `.aisef` próprio. Corrigido.
+    - `design_check fonts` cobrando `@font-face` de uma família usada só no PDF. Corrigido: agora só cobra as famílias que alguma página usa em `font-family`.
+
